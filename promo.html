@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tele 指板地下室 · 课程项目介绍动画（唐迪尧）</title>
+  <style>
+    /* ==========================================================================
+       1. 视觉变量（100% 复用主项目《Tele 指板地下室》手绘墨线独立游戏美学）
+       ========================================================================== */
+    :root {
+      --bg: #ede2cc;
+      --bg-stage: #1a1512;
+      --surface: #fbf5e8;
+      --surface-tint: #e3d6bc;
+      --outline: #241d1a;
+      --outline-soft: #bba98e;
+      --ink: #221b18;
+      --ink-2: #4a3d36;
+      --ink-3: #78675b;
+
+      --primary: #b8352b;
+      --primary-soft: #f3d285;
+
+      --role-root: #c8332b;
+      --role-third: #2f669e;
+      --role-fifth: #3d7d47;
+      --role-seventh: #7c4299;
+      --role-tension: #cc6b19;
+
+      --shadow-lg: 6px 7px 0 var(--outline);
+      --shadow-md: 4px 5px 0 var(--outline);
+      --shadow-sm: 2.5px 3px 0 var(--outline);
+
+      --spring: cubic-bezier(0.22, 1.35, 0.36, 1);
+      --smooth: cubic-bezier(0.2, 0, 0, 1);
+
+      --r-2xl: 26px 19px 28px 21px / 21px 27px 20px 25px;
+      --r-xl: 22px 16px 24px 18px / 18px 23px 17px 21px;
+      --r-lg: 17px 13px 18px 14px / 14px 18px 13px 16px;
+      --r-pill: 255px 26px 225px 26px / 26px 225px 26px 255px;
+
+      --font-hand: "Patrick Hand", "ZCOOL KuaiLe", "Segoe Print", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-body: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-stage);
+      font-family: var(--font-body);
+      color: var(--ink);
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       2. 16:9 固定画幅舞台容器（自动缩放适配任意分辨率，录屏 1080p 清晰锐利）
+       ========================================================================== */
+    .viewport {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .stage {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      overflow: hidden;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(rgba(36, 29, 26, 0.07) 1.2px, transparent 1.2px),
+        radial-gradient(circle at 16% 14%, rgba(243, 210, 133, 0.48), transparent 46%),
+        radial-gradient(circle at 86% 86%, rgba(184, 53, 43, 0.09), transparent 44%);
+      background-size: 22px 22px, 100% 100%, 100% 100%;
+      border: 4px solid var(--outline);
+      box-shadow: 0 24px 72px rgba(0, 0, 0, 0.58);
+      transform-origin: center center;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 2.5px dashed rgba(36, 29, 26, 0.16);
+      border-radius: var(--r-2xl);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .stage-badge {
+      position: absolute;
+      top: 26px;
+      left: 34px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 2.5px solid var(--outline);
+      border-radius: var(--r-pill);
+      padding: 6px 16px;
+      box-shadow: var(--shadow-sm);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .stage-badge .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--outline);
+    }
+
+    .scene-counter {
+      position: absolute;
+      top: 26px;
+      right: 34px;
+      z-index: 20;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+      background: var(--primary-soft);
+      border: 2.5px solid var(--outline);
+      border-radius: var(--r-pill);
+      padding: 6px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==========================================================================
+       3. 分镜过渡与入场动效（仅操作 transform / opacity，全程 GPU 合成层）
+       ========================================================================== */
+    .scene {
+      position: absolute;
+      inset: 0;
+      padding: 80px 58px 66px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 24px, 0) scale(0.975);
+      transition: opacity 0.42s var(--smooth), transform 0.52s var(--spring);
+      z-index: 5;
+    }
+
+    .scene.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+      z-index: 10;
+    }
+
+    .scene.leaving {
+      opacity: 0;
+      transform: translate3d(0, -22px, 0) scale(0.985);
+      z-index: 8;
+    }
+
+    .anim-up {
+      opacity: 0;
+      transform: translate3d(0, 26px, 0);
+      transition: opacity 0.46s var(--smooth), transform 0.56s var(--spring);
+    }
+    .scene.active .anim-up { opacity: 1; transform: translate3d(0, 0, 0); }
+
+    .anim-pop {
+      opacity: 0;
+      transform: scale(0.78) rotate(-2deg);
+      transition: opacity 0.42s var(--smooth), transform 0.56s var(--spring);
+    }
+    .scene.active .anim-pop { opacity: 1; transform: scale(1) rotate(0deg); }
+
+    .anim-stamp {
+      opacity: 0;
+      transform: scale(1.38) rotate(-5deg);
+      transition: opacity 0.34s var(--smooth), transform 0.48s var(--spring);
+    }
+    .scene.active .anim-stamp { opacity: 1; transform: scale(1) rotate(var(--rot, 0deg)); }
+
+    .d1 { transition-delay: 0.06s; }
+    .d2 { transition-delay: 0.16s; }
+    .d3 { transition-delay: 0.28s; }
+    .d4 { transition-delay: 0.40s; }
+    .d5 { transition-delay: 0.52s; }
+    .d6 { transition-delay: 0.64s; }
+    .d7 { transition-delay: 0.76s; }
+
+    /* ==========================================================================
+       4. 排版与通用手绘组件
+       ========================================================================== */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 18px;
+      background: var(--primary-soft);
+      border: 2.5px solid var(--outline);
+      border-radius: var(--r-pill);
+      box-shadow: var(--shadow-sm);
+      font-weight: 800;
+      font-size: 14.5px;
+      margin-bottom: 14px;
+      letter-spacing: 0.4px;
+    }
+
+    .title-xl {
+      font-family: var(--font-hand);
+      font-size: 58px;
+      line-height: 1.12;
+      font-weight: 900;
+      text-align: center;
+      color: var(--ink);
+      text-shadow: 3px 3px 0 rgba(251, 245, 232, 0.92);
+      margin-bottom: 12px;
+    }
+
+    .title-lg {
+      font-family: var(--font-hand);
+      font-size: 42px;
+      line-height: 1.15;
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 18.5px;
+      color: var(--ink-2);
+      text-align: center;
+      max-width: 860px;
+      line-height: 1.55;
+      font-weight: 600;
+    }
+
+    .highlight {
+      color: var(--primary);
+      position: relative;
+      display: inline-block;
+    }
+
+    .highlight::after {
+      content: "";
+      position: absolute;
+      left: -4px;
+      right: -4px;
+      bottom: 2px;
+      height: 10px;
+      background: rgba(243, 210, 133, 0.82);
+      border-radius: 6px;
+      z-index: -1;
+      transform: rotate(-1deg);
+    }
+
+    .pill-tag {
+      background: var(--surface);
+      border: 2.5px solid var(--outline);
+      border-radius: var(--r-pill);
+      padding: 7px 16px;
+      font-size: 14.5px;
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      background: var(--surface-tint);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.92em;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       5. 第 1 幕：开场亮相 + 指板拨弦
+       ========================================================================== */
+    .hero-fret-wrap {
+      width: 1050px;
+      margin-top: 24px;
+      background: var(--surface);
+      border: 3.5px solid var(--outline);
+      border-radius: var(--r-2xl);
+      box-shadow: var(--shadow-lg);
+      padding: 20px 24px 16px;
+    }
+
+    .hero-tags {
+      display: flex;
+      gap: 12px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    @keyframes stringVibe {
+      0%, 100% { transform: translateY(0); }
+      22% { transform: translateY(-2.4px); }
+      45% { transform: translateY(2.2px); }
+      68% { transform: translateY(-1.4px); }
+      85% { transform: translateY(0.9px); }
+    }
+    .string-line.vibrating { animation: stringVibe 0.36s ease-out; }
+
+    /* ==========================================================================
+       6. 第 2 幕：驾驶舱总览（五度圈罗盘 + 实时示波器 + 悬浮胶囊坞）
+       ========================================================================== */
+    .cockpit-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr 1fr;
+      gap: 20px;
+      width: 1140px;
+      margin-top: 24px;
+      align-items: stretch;
+    }
+
+    .cockpit-card {
+      background: var(--surface);
+      border: 3.5px solid var(--outline);
+      border-radius: var(--r-2xl);
+      box-shadow: var(--shadow-md);
+      padding: 20px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .cockpit-card h3 {
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .cockpit-card p {
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.5;
+      font-weight: 600;
+    }
+
+    .scope-box {
+      width: 100%;
+      background: #1b1715;
+      border: 3px solid var(--outline);
+      border-radius: var(--r-lg);
+      padding: 10px 12px;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.55);
+    }
+
+    .scope-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: #f3d285;
+    }
+
+    .scope-led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e06353;
+      box-shadow: 0 0 8px #e06353;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .dock-preview {
+      width: 100%;
+      background: var(--bg);
+      border: 2.5px solid var(--outline);
+      border-radius: var(--r-pill);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+      margin-top: 12px;
+    }
+
+    .dock-chip {
+      background: var(--surface);
+      border: 2px solid var(--outline);
+      border-radius: 99px;
+      padding: 4px 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .dock-chip.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       7. 第 3 幕：CAGED 五把位聚光灯联动
+       ========================================================================== */
+    .caged-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 14px 0 16px;
+    }
+
+    .caged-pill {
+      width: 60px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-hand);
+      font-size: 25px;
+      font-weight: 900;
+      background: var(--surface);
+      border: 3px solid var(--outline);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.35s var(--spring), background 0.25s, color 0.25s;
+    }
+
+    .caged-pill.current {
+      background: var(--primary);
+      color: var(--surface);
+      transform: translateY(-6px) scale(1.12) rotate(-2deg);
+      box-shadow: var(--shadow-md);
+    }
+
+    .caged-stage-box {
+      width: 1090px;
+      background: var(--surface);
+      border: 3.5px solid var(--outline);
+      border-radius: var(--r-2xl);
+      box-shadow: var(--shadow-lg);
+      padding: 18px 24px 16px;
+    }
+
+    .caged-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 2px dashed var(--outline-soft);
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+
+    .legend-items { display: flex; gap: 18px; align-items: center; }
+    .legend-dot { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot i {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid var(--outline); display: inline-block;
+    }
+
+    .fret-note {
+      transition: opacity 0.28s var(--smooth), transform 0.36s var(--spring);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .fret-note.hidden-note { opacity: 0; transform: scale(0.35); }
+
+    /* ==========================================================================
+       8. 第 4 幕：4 大聚焦工作区全景（音阶和弦 · 音名音程 · 互动练习）
+       ========================================================================== */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      width: 1130px;
+      margin-top: 24px;
+    }
+
+    .ws-card {
+      background: var(--surface);
+      border: 3.5px solid var(--outline);
+      border-radius: var(--r-2xl);
+      box-shadow: var(--shadow-md);
+      padding: 22px 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+
+    .ws-badge {
+      align-self: flex-start;
+      padding: 4px 12px;
+      border-radius: var(--r-pill);
+      border: 2px solid var(--outline);
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 2px 2px 0 var(--outline);
+    }
+
+    .ws-title {
+      font-size: 23px;
+      font-weight: 900;
+    }
+
+    .ws-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14.5px;
+      color: var(--ink-2);
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .ws-list li::before {
+      content: "✦ ";
+      color: var(--primary);
+      font-weight: 900;
+    }
+
+    .ws-demo-bar {
+      margin-top: auto;
+      padding: 9px 12px;
+      background: var(--bg);
+      border: 2px dashed var(--outline);
+      border-radius: var(--r-lg);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       9. 第 5 幕：屋顶三宗师（真实 SVG 角色 + 互动气泡 + 四回合对琴剧场）
+       ========================================================================== */
+    .maestros-stage {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      width: 1120px;
+      margin-top: 22px;
+    }
+
+    .maestro-card {
+      background: var(--surface);
+      border: 3.5px solid var(--outline);
+      border-radius: var(--r-2xl);
+      box-shadow: var(--shadow-lg);
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      gap: 8px;
+    }
+
+    .maestro-card.speaking {
+      background: linear-gradient(180deg, #fffaf0 0%, #f6dfaa 100%);
+      transform: translateY(-6px);
+      transition: transform 0.35s var(--spring), background 0.3s;
+    }
+
+    .speech-bubble {
+      background: #fffdf7;
+      border: 2.5px solid var(--outline);
+      border-radius: var(--r-lg);
+      padding: 8px 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .maestro-svg-box {
+      width: 175px;
+      height: 138px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes maestroBob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(-1.5deg); }
+    }
+    .maestro-card.speaking .maestro-svg-box {
+      animation: maestroBob 0.7s ease-in-out infinite;
+    }
+
+    .maestro-name {
+      font-family: var(--font-hand);
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .maestro-sub {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    /* 宗师 SVG 真实手绘配色（同步 style.css） */
+    .ej-svg, .tg-svg, .gg-svg { width: 100%; height: 100%; overflow: visible; }
+    .ej-limb, .ej-arm { fill: none; stroke: #241d1a; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+    .ej-face, .ej-hand { fill: #f6dec2; stroke: #241d1a; stroke-width: 2.2; }
+    .ej-jacket { fill: #2f5578; stroke: #241d1a; stroke-width: 2.2; }
+    .ej-shirt { fill: #fbf5e8; stroke: #241d1a; stroke-width: 1.8; }
+    .ej-strap { stroke: #c8332b; stroke-width: 2.6; stroke-linecap: round; }
+    .ej-hair { fill: #3b2a20; stroke: #241d1a; stroke-width: 1.8; }
+    .ej-hair-line, .ej-eye, .ej-smile { fill: none; stroke: #241d1a; stroke-width: 1.7; stroke-linecap: round; }
+    .ej-gbody { fill: #e8c78a; stroke: #241d1a; stroke-width: 2.1; }
+    .ej-gpickguard { fill: #fbf5e8; stroke: #241d1a; stroke-width: 1.5; }
+    .ej-gneck, .ej-gstring { stroke: #241d1a; stroke-width: 2.4; stroke-linecap: round; }
+    .ej-ghead { fill: #e8c78a; stroke: #241d1a; stroke-width: 1.8; }
+    .ej-shadow { fill: rgba(36, 29, 26, 0.16); }
+    .ej-note, .tg-note, .gg-note { font-size: 14px; font-weight: 900; fill: #b8352b; }
+
+    .tg-sweater { fill: #5e6d53; stroke: #241d1a; stroke-width: 2.2; }
+    .tg-knit-line { stroke: #241d1a; stroke-width: 1.4; stroke-dasharray: 2 2; }
+    .tg-hair, .tg-hair-back { fill: #523e32; stroke: #241d1a; stroke-width: 1.8; }
+    .tg-glasses { fill: rgba(251, 245, 232, 0.55); stroke: #241d1a; stroke-width: 1.7; }
+    .tg-pupil { fill: #241d1a; }
+    .tg-tele-body { fill: #f3d285; stroke: #241d1a; stroke-width: 2.1; }
+    .tg-tele-pg { fill: #241d1a; }
+    .tg-tele-neck { stroke: #c49752; stroke-width: 3.2; stroke-linecap: round; }
+    .tg-tele-head { fill: #e7be6d; stroke: #241d1a; stroke-width: 1.8; }
+
+    .gg-mane-back, .gg-mane-front, .gg-beard { fill: #5a3c29; stroke: #241d1a; stroke-width: 1.9; }
+    .gg-tee { fill: #3b3532; stroke: #241d1a; stroke-width: 2.2; }
+    .gg-brow { fill: none; stroke: #241d1a; stroke-width: 1.6; stroke-linecap: round; }
+    .gg-smile-light { fill: none; stroke: #fbf5e8; stroke-width: 1.7; stroke-linecap: round; }
+    .gg-strat-body { fill: #c67c43; stroke: #241d1a; stroke-width: 2.1; }
+    .gg-roasted-neck { stroke: #6e4526; stroke-width: 3.2; stroke-linecap: round; }
+    .gg-roasted-head { fill: #8b5a34; stroke: #241d1a; stroke-width: 1.8; }
+
+    /* ==========================================================================
+       10. 第 6 幕：地下室吉他死宅 & 毒舌监工猫（Isaac × Mewgenics 涂鸦风）
+       ========================================================================== */
+    .basement-stage {
+      width: 1100px;
+      margin-top: 26px;
+      background: var(--surface);
+      border: 4px solid var(--outline);
+      border-radius: var(--r-2xl);
+      box-shadow: var(--shadow-lg);
+      padding: 28px 32px;
+      display: grid;
+      grid-template-columns: 220px 1fr 190px;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .basement-char {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @keyframes nerdBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-9px) scale(1.03); }
+    }
+    .scene.active .nerd-svg { animation: nerdBounce 1.7s ease-in-out infinite; }
+
+    @keyframes catWiggle {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-3deg); }
+    }
+    .scene.active .mew-svg { animation: catWiggle 1.9s ease-in-out infinite; }
+
+    .nerd-scroll-card {
+      background: var(--bg);
+      border: 3px solid var(--outline);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow-md);
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .nerd-tag-pill {
+      align-self: flex-start;
+      background: var(--primary);
+      color: #fff;
+      border: 2px solid var(--outline);
+      border-radius: var(--r-pill);
+      padding: 4px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 2px 2px 0 var(--outline);
+    }
+
+    .nerd-quote {
+      font-family: var(--font-hand);
+      font-size: 25px;
+      line-height: 1.45;
+      font-weight: 800;
+      color: var(--ink);
+      min-height: 76px;
+    }
+
+    .nerd-sub-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* 死宅 & 猫真实 SVG 配色 */
+    .nerd-hole { fill: #241d1a; }
+    .nerd-hole-rim { fill: none; stroke: #241d1a; stroke-width: 3; }
+    .nerd-cranium, .nerd-paw { fill: #f5d6c6; stroke: #241d1a; stroke-width: 3; }
+    .nerd-torso { fill: #e3d6bc; stroke: #241d1a; stroke-width: 3; }
+    .nerd-limb, .nerd-tuft, .nerd-hatch, .nerd-bridge, .nerd-mouth {
+      fill: none; stroke: #241d1a; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .nerd-pick { fill: #c8332b; stroke: #241d1a; stroke-width: 2.5; }
+    .nerd-lens { fill: rgba(255, 253, 247, 0.85); stroke: #241d1a; stroke-width: 3.2; }
+    .nerd-sweat { fill: #6cb4ee; stroke: #241d1a; stroke-width: 2; }
+    .mew-body, .mew-cranium { fill: #3a3330; stroke: #181412; stroke-width: 3; stroke-linejoin: round; }
+    .mew-tail { fill: none; stroke: #181412; stroke-width: 5.5; stroke-linecap: round; }
+
+    /* ==========================================================================
+       11. 第 7 幕：Web Audio 物理音箱链路与 4 档 Tele 音色
+       ========================================================================== */
+    .dsp-chain {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 1140px;
+      margin-top: 22px;
+      flex-wrap: nowrap;
+    }
+
+    .dsp-node {
+      background: var(--surface);
+      border: 3px solid var(--outline);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 12px;
+      text-align: center;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .dsp-node .num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .dsp-node .name {
+      font-size: 15px;
+      font-weight: 900;
+      margin-bottom: 3px;
+    }
+
+    .dsp-node .detail {
+      font-size: 12px;
+      color: var(--ink-2);
+      font-weight: 700;
+    }
+
+    .dsp-arrow {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .tone-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      width: 1140px;
+      margin-top: 22px;
+    }
+
+    .tone-card {
+      background: var(--surface);
+      border: 3px solid var(--outline);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow-md);
+      padding: 16px 18px;
+      transition: transform 0.3s var(--spring), background 0.25s;
+    }
+
+    .tone-card.lit {
+      background: var(--primary-soft);
+      transform: translateY(-5px) scale(1.03);
+    }
+
+    .tone-card h4 { font-size: 18px; font-weight: 900; margin-bottom: 4px; }
+    .tone-card .en { font-family: var(--font-mono); font-size: 12px; color: var(--primary); font-weight: 800; margin-bottom: 6px; }
+    .tone-card p { font-size: 13px; color: var(--ink-2); font-weight: 600; line-height: 1.45; }
+
+    /* ==========================================================================
+       12. 第 8 幕：工程架构总结与收尾署名（唐迪尧）
+       ========================================================================== */
+    .outro-card {
+      width: 1020px;
+      background: var(--surface);
+      border: 4px solid var(--outline);
+      border-radius: var(--r-2xl);
+      box-shadow: var(--shadow-lg);
+      padding: 32px 40px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .outro-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      width: 100%;
+      margin: 6px 0;
+    }
+
+    .metric-box {
+      background: var(--primary-soft);
+      border: 2.5px solid var(--outline);
+      border-radius: var(--r-lg);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .metric-num {
+      font-family: var(--font-hand);
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-2);
+      margin-top: 3px;
+    }
+
+    .arch-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .credits-bar {
+      margin-top: 6px;
+      padding: 11px 28px;
+      background: var(--bg);
+      border: 3px dashed var(--outline);
+      border-radius: var(--r-pill);
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    /* ==========================================================================
+       13. 底部播放控制条与时间轴（按 H 键隐藏用于纯净录屏）
+       ========================================================================== */
+    .hud {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(251, 245, 232, 0.96);
+      border: 3px solid var(--outline);
+      border-radius: var(--r-pill);
+      padding: 8px 15px;
+      box-shadow: var(--shadow-md);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    body.hud-hidden .hud {
+      opacity: 0;
+      transform: translate(-50%, 24px);
+      pointer-events: none;
+    }
+
+    .hud-btn {
+      background: var(--surface);
+      border: 2px solid var(--outline);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--outline);
+      transition: transform 0.12s ease, background 0.15s;
+      white-space: nowrap;
+    }
+
+    .hud-btn:hover { background: var(--primary-soft); }
+    .hud-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--outline); }
+    .hud-btn.primary { background: var(--primary); color: #fff; }
+
+    .timeline {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      margin: 0 4px;
+    }
+
+    .seg {
+      width: 36px;
+      height: 10px;
+      background: var(--surface-tint);
+      border: 2px solid var(--outline);
+      border-radius: 99px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .seg-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--primary);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    .hud-hint {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      font-weight: 700;
+      margin-left: 2px;
+      white-space: nowrap;
+    }
+
+    .stage-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 6px;
+      background: rgba(36, 29, 26, 0.12);
+      z-index: 30;
+    }
+
+    .stage-progress-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--primary);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translate(-50%, -14px);
+      background: var(--outline);
+      color: var(--surface);
+      padding: 8px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 200;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  </style>
+</head>
+<body>
+  <div class="viewport">
+    <div class="stage" id="stage">
+      <div class="stage-badge">
+        <span class="dot"></span>
+        <span id="badgeProjectName">Tele 指板地下室 · 涂鸦本</span>
+      </div>
+      <div class="scene-counter" id="sceneCounter">01 / 08</div>
+
+      <!-- ==================== 第 1 幕：开场亮相 ==================== -->
+      <section class="scene" data-scene="0">
+        <div class="eyebrow anim-up d1">🎸 课程项目展示 · 手绘独立游戏风 Web 音乐应用</div>
+        <h1 class="title-xl anim-up d2">
+          Tele 指板地下室 · <span class="highlight">乐理涂鸦本</span>
+        </h1>
+        <p class="subtitle anim-up d3">
+          告别死记硬背品位图：以「以撒 × 喵喵的结合」手绘墨线美学重构吉他指板，融合 CAGED、物理电吉他音箱建模与宗师陪伴剧场。
+        </p>
+
+        <div class="hero-fret-wrap anim-pop d4">
+          <svg id="heroFretboard" viewBox="0 0 980 185" width="100%" height="185" aria-label="Tele 枫木指板示意图"></svg>
+        </div>
+
+        <div class="hero-tags anim-up d5">
+          <span class="pill-tag">🎨 手绘涂鸦美学 + 明/暗主题</span>
+          <span class="pill-tag">⚡ 4 大聚焦工作区</span>
+          <span class="pill-tag">🔊 物理建模电吉他音色</span>
+          <span class="pill-tag">🚀 零依赖双击即开</span>
+        </div>
+      </section>
+
+      <!-- ==================== 第 2 幕：驾驶舱总览 ==================== -->
+      <section class="scene" data-scene="1">
+        <div class="eyebrow anim-up d1">🧭 全局工作台 · 一眼掌控调性与声波</div>
+        <h2 class="title-lg anim-up d2">
+          五度圈罗盘 × <span class="highlight">实时示波器</span> × 悬浮胶囊坞
+        </h2>
+        <p class="subtitle anim-up d3" style="font-size: 17.5px;">
+          重构后的界面彻底精简干扰：顶部提供调性罗盘与电子管声波盒，底部用三段式手绘胶囊坞集中承载所有参数控制。
+        </p>
+
+        <div class="cockpit-grid">
+          <!-- 五度圈涂鸦罗盘 -->
+          <div class="cockpit-card anim-pop d2">
+            <svg id="compassSvg" viewBox="0 0 180 180" width="152" height="152" aria-label="五度圈罗盘"></svg>
+            <h3>五度圈涂鸦罗盘</h3>
+            <p>直观呈现 12 调顺时针五度关系，点击即可快速切调并同步刷新全指板与升降号拼写。</p>
+          </div>
+
+          <!-- 实时物理声波示波器 -->
+          <div class="cockpit-card anim-pop d3">
+            <div class="scope-box">
+              <div class="scope-head">
+                <span><span class="scope-led"></span><span id="scopeToneTag">NECK CLEAN</span></span>
+                <span>48kHz · LIVE</span>
+              </div>
+              <canvas id="promoScope" width="320" height="106" style="width:100%; height:106px; display:block;"></canvas>
+            </div>
+            <h3>电子管实时声波示波器</h3>
+            <p>直接对接 Web Audio <code>AnalyserNode</code>，每次点按品格、扫弦或宗师 Solo 都能看到真实时域波形跃动。</p>
+          </div>
+
+          <!-- 底部手绘胶囊坞 -->
+          <div class="cockpit-card anim-pop d4">
+            <div class="dock-preview">
+              <span class="dock-chip active">CAGED 把位</span>
+              <span class="dock-chip">五声 / 七声</span>
+              <span class="dock-chip">按音级着色</span>
+              <span class="dock-chip">8 种调弦</span>
+              <span class="dock-chip">12–24 品</span>
+              <span class="dock-chip">左手琴镜像</span>
+            </div>
+            <h3>底部悬浮胶囊坞</h3>
+            <p>所有高频参数（把位层、调弦、品数、显示音名/音级）触手可及，并自动写入 <code>localStorage</code> 持久化。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 第 3 幕：CAGED 五把位聚光灯 ==================== -->
+      <section class="scene" data-scene="2">
+        <div class="eyebrow anim-up d1">🎯 核心工作区 ① · CAGED 5 步轻轨与聚光灯指板</div>
+        <h2 class="title-lg anim-up d2">
+          12 调自动推算 <span class="highlight">C · A · G · E · D</span> 五把位
+        </h2>
+        <p class="subtitle anim-up d3" style="font-size: 17.5px;">
+          自动提取从低把位到高把位 5 个不重复核心形状，一键切换五声 / 七声 / 和弦 / 琶音，并支持按音级角色或把位形状着色与扫弦试听。
+        </p>
+
+        <div class="caged-bar anim-up d4" id="cagedBar">
+          <div class="caged-pill" data-shape="C">C</div>
+          <div class="caged-pill" data-shape="A">A</div>
+          <div class="caged-pill" data-shape="G">G</div>
+          <div class="caged-pill" data-shape="E">E</div>
+          <div class="caged-pill" data-shape="D">D</div>
+        </div>
+
+        <div class="caged-stage-box anim-pop d5">
+          <svg id="cagedFretboard" viewBox="0 0 1020 190" width="100%" height="190"></svg>
+          <div class="caged-legend">
+            <div class="legend-items">
+              <span class="legend-dot"><i style="background: var(--role-root)"></i>根音 (1)</span>
+              <span class="legend-dot"><i style="background: var(--role-third)"></i>三音 (3)</span>
+              <span class="legend-dot"><i style="background: var(--role-fifth)"></i>五音 (5)</span>
+              <span class="legend-dot"><i style="background: var(--role-seventh)"></i>音阶延伸音</span>
+            </div>
+            <div id="cagedStatusText" style="color: var(--primary); font-family: var(--font-mono);">
+              C Major · C Shape (0–3 品)
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 第 4 幕：其余 3 大聚焦工作区 ==================== -->
+      <section class="scene" data-scene="3">
+        <div class="eyebrow anim-up d1">🧩 核心工作区 ②–④ · 不重叠的功能矩阵</div>
+        <h2 class="title-lg anim-up d2">
+          和弦音阶、音程地图与<span class="highlight">互动测验</span>一体化
+        </h2>
+        <p class="subtitle anim-up d3" style="font-size: 17.5px;">
+          通过 <code>registry.js</code> 将原有零散页面整合为 4 大聚焦工作区，学习路径清晰无冗余。
+        </p>
+
+        <div class="workspace-grid">
+          <div class="ws-card anim-pop d2">
+            <span class="ws-badge" style="background: var(--role-third);">WORKSHOP 02</span>
+            <div class="ws-title">音阶 / 和弦</div>
+            <ul class="ws-list">
+              <li>大小调、五声、布鲁斯、教会七调式与对称音阶全覆盖</li>
+              <li>三和弦、七和弦、挂留与 9/13 延伸和弦组成音查询</li>
+              <li><code>findTriadVoicings</code> 自动推算各弦组原位与第一/第二转位</li>
+            </ul>
+            <div class="ws-demo-bar">
+              <span>Triad Voicings</span>
+              <span style="color: var(--role-third);">1–3 / 2–4 / 3–5 弦</span>
+            </div>
+          </div>
+
+          <div class="ws-card anim-pop d4">
+            <span class="ws-badge" style="background: var(--role-fifth);">WORKSHOP 03</span>
+            <div class="ws-title">音名 / 音程</div>
+            <ul class="ws-list">
+              <li>单选/多选音名定位，支持一键亮显全部自然音</li>
+              <li>12 色相音名编码 + 八度与跨弦几何定位辅助</li>
+              <li>音程地图模式：点指板任意品格作为参考音，直观观察周边音程分布</li>
+            </ul>
+            <div class="ws-demo-bar">
+              <span>Interval Map</span>
+              <span style="color: var(--role-fifth);">Root → m3 / M3 / P5</span>
+            </div>
+          </div>
+
+          <div class="ws-card anim-pop d6">
+            <span class="ws-badge" style="background: var(--primary);">WORKSHOP 04</span>
+            <div class="ws-title">互动练习</div>
+            <ul class="ws-list">
+              <li>4 种测验模式：找音 · 找全部 · 认音名 · 认 CAGED 形状</li>
+              <li>自由限定出题品位区间、弦组与是否仅考自然音</li>
+              <li>实时正误反馈、用时统计与连对（Streak）激励</li>
+            </ul>
+            <div class="ws-demo-bar">
+              <span>Quiz Streak</span>
+              <span style="color: var(--primary);">✓ 12 连对 · 1.4s/题</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 第 5 幕：屋顶三宗师陪伴与对琴剧场 ==================== -->
+      <section class="scene" data-scene="4">
+        <div class="eyebrow anim-up d1">🎸 灵魂彩蛋 ① · 舞台屋顶三宗师常驻陪伴系统</div>
+        <h2 class="title-lg anim-up d2">
+          三位传奇宗师：<span class="highlight">自动移调飙琴</span> + 四回合对琴剧场
+        </h2>
+        <p class="subtitle anim-up d3" style="font-size: 17px;">
+          内置日常小动作状态机与情境点评气泡；点击宗师即可按当前调性自动移调并在指板同步亮灯演奏招牌乐句！
+        </p>
+
+        <div class="maestros-stage">
+          <!-- Eric Johnson -->
+          <div class="maestro-card anim-pop d2" id="cardEJ">
+            <div class="speech-bubble" id="bubbleEJ">“试试把五声音阶跳弦演奏，像多佛悬崖一样丝滑！”</div>
+            <div class="maestro-svg-box">
+              <svg class="ej-svg" viewBox="0 0 120 96" xmlns="http://www.w3.org/2000/svg">
+                <g class="ej-notes"><text class="ej-note" x="86" y="24">♪</text><text class="ej-note" x="100" y="15">♫</text></g>
+                <ellipse class="ej-shadow" cx="56" cy="91" rx="20" ry="3"/>
+                <g class="ej-rig">
+                  <path class="ej-limb" d="M50,62 L45,88 L39,89 M61,62 L66,88 L73,89"/>
+                  <path class="ej-jacket" d="M43,38 Q55,35 67,38 L65,64 L45,64 Z"/>
+                  <path class="ej-shirt" d="M51,37 L55,47 L59,37 Z"/>
+                  <path class="ej-strap" d="M46,38 L62,56"/>
+                  <circle class="ej-face" cx="55" cy="24" r="10.5"/>
+                  <path class="ej-eye" d="M51.5,24.5 Q52.5,23.5 53.5,24.5 M57.5,24.5 Q58.5,23.5 59.5,24.5"/>
+                  <path class="ej-smile" d="M53.2,28.5 Q55.5,30 57.8,28.3"/>
+                  <path class="ej-hair" d="M43.5,25 C42,16 48,11 56,11.5 C64,12 68.5,17 67,25.5 C65.5,20.5 62,17.5 57.5,17 C54,20.5 48.5,21.5 43.5,25 Z"/>
+                  <path class="ej-gbody" d="M36,50 C36,44 43,43 49,45 L58,46 C62,46.5 63,51 59,53 C56,54 57,57 53,58 L41,58 C36,57.5 36,54 36,50 Z"/>
+                  <path class="ej-gpickguard" d="M44,47 L55,47.5 L54,54 L44,53.5 Z"/>
+                  <line class="ej-gneck" x1="56" y1="49.5" x2="88" y2="41.5"/>
+                  <path class="ej-ghead" d="M87,41.8 L94,39.2 L95,42.2 L88,43.2 Z"/>
+                  <path class="ej-arm" d="M64,41 Q70,48 73,45"/>
+                  <circle class="ej-hand" cx="74" cy="45" r="2.8"/>
+                  <path class="ej-arm" d="M44,41 Q38,48 46,51"/>
+                  <circle class="ej-hand" cx="47.5" cy="51.5" r="2.7"/>
+                </g>
+              </svg>
+            </div>
+            <div class="maestro-name">Eric Johnson</div>
+            <div class="maestro-sub">小提琴音色 & 五声跳弦瀑布<br/>招牌乐句 <code>ej-licks.js</code></div>
+          </div>
+
+          <!-- Ted Greene -->
+          <div class="maestro-card anim-pop d4" id="cardTG">
+            <div class="speech-bubble" id="bubbleTG">“来听一段 ii9–V13♭9–Imaj9 巴洛克声部对位！”</div>
+            <div class="maestro-svg-box">
+              <svg class="tg-svg" viewBox="0 0 124 98" xmlns="http://www.w3.org/2000/svg">
+                <g class="tg-notes"><text class="tg-note" x="86" y="20">✦</text><text class="tg-note" x="99" y="13">♪</text></g>
+                <g class="tg-rig">
+                  <path class="ej-limb" d="M51,63 L43,77 L45,91 L40,92 M61,63 L69,77 L67,90 L73,91"/>
+                  <path class="tg-sweater" d="M42,38 Q56,35 69,39 L67,65 L44,65 Z"/>
+                  <path class="ej-shirt" d="M51.5,37.5 L56,45.5 L60.5,37.5 Z"/>
+                  <line class="tg-knit-line" x1="56" y1="45.5" x2="56" y2="64"/>
+                  <path class="tg-hair-back" d="M42,24 C39,19 42,12 49,11 C54,9.5 62,10 66,13 C71,17 71,24 67.5,27 C66,22 44,22 42,24 Z"/>
+                  <circle class="ej-face" cx="56" cy="24.5" r="10.6"/>
+                  <path class="tg-hair" d="M44.5,21.5 C45,14.5 51,12 57,12.5 C63,12.8 67.5,16 67,22 C63.5,18.5 59.5,17.8 55.5,18.5 C51.5,17.8 47.5,19 44.5,21.5 Z"/>
+                  <g class="tg-glasses"><circle cx="52" cy="24.6" r="3.4"/><circle cx="60.2" cy="24.6" r="3.4"/><line x1="55.4" y1="24.4" x2="56.8" y2="24.4"/></g>
+                  <circle class="tg-pupil" cx="52.3" cy="25" r="0.95"/><circle class="tg-pupil" cx="60.5" cy="25" r="0.95"/>
+                  <path class="ej-smile" d="M53.2,29.5 Q56.2,31.4 59.2,29.3"/>
+                  <path class="tg-tele-body" d="M36,53 C35.5,46.5 41.5,44.5 48,46 L57,46.5 C61,46.5 61.5,50.5 58.5,52.5 C56.5,53.8 57.5,57.5 53.5,58.5 L40.5,59.5 C36.5,59.2 36,56.5 36,53 Z"/>
+                  <path class="tg-tele-pg" d="M44.5,47.5 L55.5,47.5 L54.5,54.5 L44,54.5 Z"/>
+                  <line class="tg-tele-neck" x1="55" y1="49" x2="88" y2="34"/>
+                  <path class="tg-tele-head" d="M87.5,34.2 L94.5,30.5 L95.5,33.2 L88.5,35.8 Z"/>
+                  <path class="ej-arm" d="M65,41 Q72,46 75,40.5 M43.5,42 Q38,50 47.5,52"/>
+                  <circle class="ej-hand" cx="75.8" cy="40" r="3"/><circle class="ej-hand" cx="48.5" cy="52" r="2.9"/>
+                </g>
+              </svg>
+            </div>
+            <div class="maestro-name">Ted Greene</div>
+            <div class="maestro-sub">指板和声炼金术士 · 50s Tele<br/>多声部滚奏与对位 <code>tg-licks.js</code></div>
+          </div>
+
+          <!-- Guthrie Govan -->
+          <div class="maestro-card anim-pop d6" id="cardGG">
+            <div class="speech-bubble" id="bubbleGG">“加点滑弦、点弦和融合律动，指板立马活起来！”</div>
+            <div class="maestro-svg-box">
+              <svg class="gg-svg" viewBox="0 0 124 96" xmlns="http://www.w3.org/2000/svg">
+                <g class="gg-notes"><text class="gg-note" x="88" y="21">⚡</text><text class="gg-note" x="102" y="13">♫</text></g>
+                <ellipse class="ej-shadow" cx="56" cy="91" rx="21" ry="3"/>
+                <g class="gg-rig">
+                  <path class="ej-limb" d="M49,62 L43,88 L37,89 M61,62 L67,88 L74,89"/>
+                  <path class="gg-mane-back" d="M41,22 C36,28 35,39 39,46 C44,44 66,44 71,46 C75,39 74,28 69,22 Z"/>
+                  <path class="gg-tee" d="M42,39 Q55,36 68,39 L65,63 L45,63 Z"/>
+                  <path class="ej-strap" d="M46,39 L62,55"/>
+                  <circle class="ej-face" cx="55" cy="24" r="10.4"/>
+                  <path class="gg-brow" d="M49.5,20.5 Q52,19 54,20.5 M57,20.2 Q59.5,18.8 61.5,20.5"/>
+                  <circle class="tg-pupil" cx="52" cy="23.5" r="1.15"/><circle class="tg-pupil" cx="59" cy="23.5" r="1.15"/>
+                  <path class="gg-beard" d="M45,25.5 C45,32.5 50,36.5 55,36.5 C60,36.5 65,32.5 65,25.5 C62.5,27.5 59.5,27 55,27 C50.5,27 47.5,27.5 45,25.5 Z"/>
+                  <path class="gg-smile-light" d="M52.5,29.5 Q55,31.2 57.5,29.5"/>
+                  <path class="gg-mane-front" d="M55,13 C47,12.5 41,18 40,29 C41,34 40,39 42.5,42 C44.5,35 44.5,24 47.5,19 C50,16.5 53,15.5 55,15.5 C57,15.5 60,16.5 62.5,19 C65.5,24 65.5,35 67.5,42 C70,39 69,34 70,29 C69,18 63,12.5 55,13 Z"/>
+                  <path class="gg-strat-body" d="M36,51 C36,45 42,44 48,46 L59,45 C63,44.5 63,47.5 59.5,49 C57,50 58,53 61,54.5 C62.5,55.5 60,58 55,58 L41,58.5 C36.5,58 36,55 36,51 Z"/>
+                  <rect x="44" y="48.5" width="3.5" height="6.5" rx="1" fill="#18181b"/>
+                  <rect x="52" y="48.5" width="3.5" height="6.5" rx="1" fill="#18181b"/>
+                  <line class="gg-roasted-neck" x1="56" y1="49.5" x2="90" y2="40"/>
+                  <path class="gg-roasted-head" d="M89.5,40.2 L96.5,38 L97,41 L90,42 Z"/>
+                  <path class="ej-arm" d="M65,41 Q71,48 75,44 M43,41 Q37,49 47,51.5"/>
+                  <circle class="ej-hand" cx="76" cy="43.8" r="2.8"/><circle class="ej-hand" cx="48" cy="51.5" r="2.8"/>
+                </g>
+              </svg>
+            </div>
+            <div class="maestro-name">Guthrie Govan</div>
+            <div class="maestro-sub">现代融合全能王 · 滑弦推弦点弦<br/>律动即兴乐句 <code>gg-licks.js</code></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 第 6 幕：地下室吉他死宅 & 毒舌监工猫 ==================== -->
+      <section class="scene" data-scene="5">
+        <div class="eyebrow anim-up d1">🐱 灵魂彩蛋 ② · 《以撒 × 喵喵的结合》地下室陪伴栏</div>
+        <h2 class="title-lg anim-up d2">
+          吉他死宅 & <span class="highlight">毒舌监工猫</span>：把枯燥练琴变有趣
+        </h2>
+        <p class="subtitle anim-up d3" style="font-size: 17.5px;">
+          指板下方驻守着戴 20/20 歪眼镜的地下室吉他死宅与缺耳死鱼眼小黑猫，随时点击抽取硬核练琴锦囊或毒舌鞭策！
+        </p>
+
+        <div class="basement-stage anim-pop d4">
+          <!-- 左：真实 Guitar Nerd SVG -->
+          <div class="basement-char">
+            <svg class="nerd-svg" viewBox="0 0 116 94" width="186" height="150" xmlns="http://www.w3.org/2000/svg">
+              <ellipse class="nerd-hole" cx="56" cy="84" rx="34" ry="7.5"/>
+              <path class="nerd-hole-rim" d="M20,84 C22,77 90,77 92,84 C88,91 24,91 20,84 Z"/>
+              <path class="nerd-sweat" d="M16,28 C12,32 13,37 17,36 C20,35 19,30 16,28 Z"/>
+              <path class="nerd-sweat" d="M95,24 C99,28 98,33 94,32 C91,31 92,26 95,24 Z"/>
+              <path class="nerd-torso" d="M40,60 C38,70 40,81 43,84 L69,84 C72,81 74,70 72,60 Z"/>
+              <text x="56" y="76" font-size="11" font-weight="900" text-anchor="middle" fill="#231d1a">♯</text>
+              <path class="nerd-limb" d="M41,65 C30,63 26,55 28,48"/>
+              <path class="nerd-pick" d="M21,39 C26,35 34,37 33,44 C32,49 26,53 23,53 C20,51 18,43 21,39 Z"/>
+              <path class="nerd-limb" d="M71,65 C81,63 84,56 80,49"/>
+              <circle class="nerd-paw" cx="80" cy="48" r="4"/>
+              <path class="nerd-cranium" d="M56,10 C34,9.5 23,23 24,41 C25,57 38,65 56,64.5 C74,64 87,56 87.5,40 C88,22 76,10.5 56,10 Z"/>
+              <path class="nerd-tuft" d="M53,10 C51,3 46,3 45,6 M56,10 C57,2 62,2 63,5 M59,11 C64,5 68,7 67,10"/>
+              <path class="nerd-hatch" d="M29,48 L33,45 M31,52 L36,48 M79,47 L83,50 M76,51 L81,54"/>
+              <circle class="nerd-lens" cx="43" cy="38" r="12.2"/>
+              <circle class="nerd-lens" cx="69.5" cy="36.8" r="10.8"/>
+              <path class="nerd-bridge" d="M55,37 L58.8,36.5 M24.5,36 L30.8,37.5 M80.3,36.5 L87,35"/>
+              <rect x="54.8" y="34.2" width="4.2" height="5.2" rx="1" fill="#fffdf7" stroke="#231d1a" stroke-width="1.6" transform="rotate(-8 57 37)"/>
+              <circle cx="44" cy="38.5" r="6.2" fill="#1b1614"/><circle cx="41.8" cy="36.2" r="2.1" fill="#fff"/>
+              <circle cx="68.8" cy="37.3" r="5.5" fill="#1b1614"/><circle cx="66.8" cy="35.2" r="1.9" fill="#fff"/>
+              <path class="nerd-mouth" d="M48,53 Q52,56.5 56,53 Q60,56.5 64,52.5"/>
+              <rect x="52.5" y="53.6" width="3.3" height="3.6" rx="0.8" fill="#fff" stroke="#231d1a" stroke-width="1.5"/>
+              <rect x="56.2" y="53.6" width="3.3" height="3.6" rx="0.8" fill="#fff" stroke="#231d1a" stroke-width="1.5"/>
+            </svg>
+            <span class="pill-tag" style="font-size: 13px;">Guitar Nerd · Jazz III</span>
+          </div>
+
+          <!-- 中：羊皮纸卷轴提示栏 -->
+          <div class="nerd-scroll-card">
+            <span class="nerd-tag-pill" id="promoNerdTag">地下室死宅笔记</span>
+            <div class="nerd-quote" id="promoNerdQuote">
+              “每天花 3 分钟用『找全部』模式扫完一个音名，两周后你看指板就像看母语一样自然！”
+            </div>
+            <div class="nerd-sub-pills">
+              <span class="pill-tag" style="font-size: 13px;">📜 真实练琴锦囊库</span>
+              <span class="pill-tag" style="font-size: 13px;">😼 毒舌监工猫随机吐槽</span>
+              <span class="pill-tag" style="font-size: 13px;">🔊 专属弹跳 Boing 音效</span>
+            </div>
+          </div>
+
+          <!-- 右：真实 Mewgenics 缺耳黑猫 SVG -->
+          <div class="basement-char">
+            <svg class="mew-svg" viewBox="0 0 78 68" width="152" height="132" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="38" cy="61" rx="20" ry="4" fill="rgba(35,29,26,0.16)"/>
+              <path class="mew-tail" d="M53,55 C67,53 72,41 66,34 C62,30 59,35 63,38"/>
+              <path class="mew-body" d="M22,59 C19,44 26,35 38,35 C50,35 56,44 54,59 Z"/>
+              <path class="mew-cranium" d="M21,28 L17,11 L29,18 C34,16 42,16 47,18 L58,10 L56,22 L53,24 L56,27 C58,36 50,43 38,43 C26,43 19,36 21,28 Z"/>
+              <path d="M35,18 L35,23 M38.5,17.5 L38.5,23.5 M42,18 L42,23" stroke="#181412" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="31" cy="29.5" r="4.4" fill="#fffdf7" stroke="#181412" stroke-width="2"/>
+              <line x1="26.2" y1="28" x2="35.8" y2="28.6" stroke="#181412" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="31.2" cy="30.5" r="1.5" fill="#181412"/>
+              <circle cx="45.5" cy="29.5" r="4.4" fill="#fffdf7" stroke="#181412" stroke-width="2"/>
+              <line x1="40.7" y1="28.6" x2="50.3" y2="28" stroke="#181412" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="45.3" cy="30.5" r="1.5" fill="#181412"/>
+              <path d="M34.5,35.5 Q36.5,37.8 38.2,35.5 Q40,37.8 42,35.5" fill="none" stroke="#181412" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M19,31 L11,29 M19,34 L12,35 M57,31 L65,29 M57,34 L64,35" stroke="#181412" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <span class="pill-tag" style="font-size: 13px;">毒舌监工猫</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 第 7 幕：Web Audio 物理音箱链路 ==================== -->
+      <section class="scene" data-scene="6">
+        <div class="eyebrow anim-up d1">🔊 硬核音频工程 · 零外部采样文件的电吉他 DSP 引擎</div>
+        <h2 class="title-lg anim-up d2">
+          纯 Web Audio 实现 <span class="highlight">6 级物理音箱建模链路</span>
+        </h2>
+        <p class="subtitle anim-up d3" style="font-size: 17px;">
+          无需加载任何 MP3/WAV 采样包，直接点击琴身拾音器即可切换 4 档 Telecaster 经典音色，并缓存各拾音器位置的物理弦采样。
+        </p>
+
+        <div class="dsp-chain anim-up d4">
+          <div class="dsp-node">
+            <div class="num">STAGE 01</div>
+            <div class="name">物理拨弦</div>
+            <div class="detail">Karplus–Strong</div>
+          </div>
+          <span class="dsp-arrow">→</span>
+          <div class="dsp-node">
+            <div class="num">STAGE 02</div>
+            <div class="name">琴体共鸣</div>
+            <div class="detail">210Hz Peaking EQ</div>
+          </div>
+          <span class="dsp-arrow">→</span>
+          <div class="dsp-node">
+            <div class="num">STAGE 03</div>
+            <div class="name">拾音器谐振</div>
+            <div class="detail">单线圈特征峰</div>
+          </div>
+          <span class="dsp-arrow">→</span>
+          <div class="dsp-node">
+            <div class="num">STAGE 04</div>
+            <div class="name">电子管过载</div>
+            <div class="detail">4× 非对称软削波</div>
+          </div>
+          <span class="dsp-arrow">→</span>
+          <div class="dsp-node">
+            <div class="num">STAGE 05</div>
+            <div class="name">12" 箱体滤波</div>
+            <div class="detail">高低通塑形</div>
+          </div>
+          <span class="dsp-arrow">→</span>
+          <div class="dsp-node">
+            <div class="num">STAGE 06</div>
+            <div class="name">弹簧混响</div>
+            <div class="detail">卷积早期反射</div>
+          </div>
+        </div>
+
+        <div class="tone-grid anim-pop d5" id="toneGrid">
+          <div class="tone-card" data-tone="0">
+            <h4>琴颈清音</h4>
+            <div class="en">Tele Neck Clean</div>
+            <p>圆润通透，适合和弦琶音与 CAGED 把位日常练习。</p>
+          </div>
+          <div class="tone-card" data-tone="1">
+            <h4>琴桥亮音</h4>
+            <div class="en">Tele Bridge Twang</div>
+            <p>标志性高频颗粒感，突出 Telecaster 灵魂 Twang 音色。</p>
+          </div>
+          <div class="tone-card" data-tone="2">
+            <h4>电子管微过载</h4>
+            <div class="en">Tube Crunch</div>
+            <p>非对称 <code>tanh</code> 软削波保留温暖偶次谐波，适合摇滚布鲁斯。</p>
+          </div>
+          <div class="tone-card" data-tone="3">
+            <h4>丝绒爵士</h4>
+            <div class="en">Mellow Jazz</div>
+            <p>柔和衰减极高频，致敬 Ted Greene 丝绒般的多声部和弦。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 第 8 幕：工程架构总结与收尾定格 ==================== -->
+      <section class="scene" data-scene="7">
+        <div class="outro-card anim-pop d1">
+          <div class="eyebrow" style="margin-bottom: 2px;">🎸 Thank You for Watching · 课程项目汇报</div>
+          <h2 class="title-xl" style="font-size: 48px; margin-bottom: 2px;">
+            Tele 指板地下室 · 乐理涂鸦本
+          </h2>
+          <p class="subtitle" style="font-size: 17.5px;">
+            用零依赖原生前端工程，打造有温度、有声音、有灵魂的吉他指板学习工具。
+          </p>
+
+          <div class="outro-metrics anim-up d3">
+            <div class="metric-box">
+              <div class="metric-num">4 大</div>
+              <div class="metric-label">聚焦学习工作区</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-num">4 档</div>
+              <div class="metric-label">物理建模电吉他音色</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-num">3+2</div>
+              <div class="metric-label">屋顶宗师 & 地下室彩蛋</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-num">0 依赖</div>
+              <div class="metric-label">双协议自适应秒开</div>
+            </div>
+          </div>
+
+          <div class="arch-pills anim-up d4">
+            <span class="pill-tag">📦 原生 ES Modules 插件架构</span>
+            <span class="pill-tag">🔀 file:// 自动回退 app.bundle.js</span>
+            <span class="pill-tag">☁️ 零构建直推 GitHub Pages</span>
+            <span class="pill-tag">💾 localStorage 自动记忆</span>
+          </div>
+
+          <div class="credits-bar anim-up d5" id="creditsText">
+            课程项目展示 · 作者：唐迪尧 · 2026
+          </div>
+        </div>
+      </section>
+
+      <!-- 舞台底部细进度线 -->
+      <div class="stage-progress">
+        <div class="stage-progress-fill" id="stageProgressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部播放控制条 -->
+  <div class="hud" id="hud">
+    <button class="hud-btn primary" id="btnPlayPause">暂停</button>
+    <button class="hud-btn" id="btnPrev">上一幕</button>
+    <button class="hud-btn" id="btnNext">下一幕</button>
+    <div class="timeline" id="timeline"></div>
+    <button class="hud-btn" id="btnReplay">重播</button>
+    <button class="hud-btn" id="btnSound">音效：开</button>
+    <button class="hud-btn" id="btnHideHud">纯净录屏 (H)</button>
+    <span class="hud-hint">Space 暂停 · ←/→ 切幕</span>
+  </div>
+
+  <div class="toast" id="toast">已进入纯净录屏模式，按 H 恢复控制条</div>
+
+  <script>
+    /* ==========================================================================
+       ★ 可自由修改的配置区（改署名、调每幕秒数，无需重新生成代码）
+       ========================================================================== */
+    const CONFIG = {
+      projectName: "Tele 指板地下室 · 涂鸦本",
+      credits: "课程项目展示 · 作者：唐迪尧 · 2026",
+      loop: false,
+      enableSoundByDefault: true,
+      scenes: [
+        { name: "开场亮相", duration: 5500 },
+        { name: "驾驶舱总览", duration: 6000 },
+        { name: "CAGED 把位", duration: 7500 },
+        { name: "四大工作区", duration: 6500 },
+        { name: "屋顶三宗师", duration: 7000 },
+        { name: "死宅与黑猫", duration: 6000 },
+        { name: "物理音箱链", duration: 6500 },
+        { name: "总结与署名", duration: 5500 }
+      ]
+    };
+
+    /* ==========================================================================
+       1. 轻量 Web Audio Karplus–Strong 拨弦音效（点击页面解锁，零外部音频）
+       ========================================================================== */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = CONFIG.enableSoundByDefault;
+      let energy = 0; // 供示波器视觉联动
+
+      function ensureCtx() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function pluck(freq = 261.63, duration = 0.85, gainVal = 0.13) {
+        energy = Math.min(1, energy + 0.55);
+        const audio = ensureCtx();
+        if (!audio || audio.state !== "running") return;
+
+        const sr = audio.sampleRate;
+        const total = Math.floor(sr * duration);
+        const buf = audio.createBuffer(1, total, sr);
+        const data = buf.getChannelData(0);
+        const period = Math.max(2, Math.round(sr / freq));
+
+        for (let i = 0; i < period; i++) data[i] = (Math.random() * 2 - 1) * 0.85;
+        for (let i = period; i < total; i++) {
+          data[i] = 0.994 * 0.5 * (data[i - period] + data[i - period + 1]);
+        }
+
+        const src = audio.createBufferSource();
+        const gain = audio.createGain();
+        src.buffer = buf;
+        gain.gain.setValueAtTime(gainVal, audio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + duration);
+        src.connect(gain);
+        gain.connect(audio.destination);
+        src.start();
+      }
+
+      function strumChord(freqs, stepMs = 50) {
+        energy = 1;
+        if (!enabled) return;
+        freqs.forEach((f, idx) => setTimeout(() => pluck(f, 0.95, 0.085), idx * stepMs));
+      }
+
+      function decayEnergy(dt) {
+        energy = Math.max(0.18, energy * Math.pow(0.996, dt));
+        return energy;
+      }
+
+      return {
+        pluck,
+        strumChord,
+        decayEnergy,
+        unlock: ensureCtx,
+        toggle() {
+          enabled = !enabled;
+          if (enabled) ensureCtx();
+          return enabled;
+        }
+      };
+    })();
+
+    /* ==========================================================================
+       2. 手绘 SVG 枫木指板渲染器（复用于第 1 幕和第 3 幕）
+       ========================================================================== */
+    function renderFretboardSVG(svgEl, opts = {}) {
+      const frets = opts.frets || 12;
+      const w = opts.width || 980;
+      const h = opts.height || 185;
+      const padL = 44, padR = 18, padT = 18, padB = 30;
+      const boardW = w - padL - padR;
+      const boardH = h - padT - padB;
+      const fretW = boardW / frets;
+      const ns = "http://www.w3.org/2000/svg";
+      svgEl.innerHTML = "";
+
+      const el = (tag, attrs = {}, parent = svgEl) => {
+        const node = document.createElementNS(ns, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        parent.appendChild(node);
+        return node;
+      };
+
+      const defs = el("defs");
+      const grad = el("linearGradient", { id: `${svgEl.id}-maple`, x1: "0%", y1: "0%", x2: "0%", y2: "100%" }, defs);
+      el("stop", { offset: "0%", "stop-color": "#f6dc9c" }, grad);
+      el("stop", { offset: "55%", "stop-color": "#e9c273" }, grad);
+      el("stop", { offset: "100%", "stop-color": "#daac57" }, grad);
+
+      el("rect", { x: padL, y: padT, width: boardW, height: boardH, rx: 8, fill: `url(#${svgEl.id}-maple)`, stroke: "#241d1a", "stroke-width": 3.5 });
+      el("rect", { x: padL - 7, y: padT - 1, width: 10, height: boardH + 2, rx: 3, fill: "#fbf5e8", stroke: "#241d1a", "stroke-width": 3 });
+
+      [3, 5, 7, 9, 12].forEach((f) => {
+        if (f > frets) return;
+        const cx = padL + (f - 0.5) * fretW;
+        if (f === 12) {
+          el("circle", { cx, cy: padT + boardH * 0.28, r: 6.5, fill: "#241d1a", opacity: 0.72 });
+          el("circle", { cx, cy: padT + boardH * 0.72, r: 6.5, fill: "#241d1a", opacity: 0.72 });
+        } else {
+          el("circle", { cx, cy: padT + boardH * 0.5, r: 7, fill: "#241d1a", opacity: 0.72 });
+        }
+      });
+
+      for (let f = 1; f <= frets; f++) {
+        const x = padL + f * fretW;
+        el("line", { x1: x, y1: padT, x2: x, y2: padT + boardH, stroke: "#241d1a", "stroke-width": f === 12 ? 3 : 2, opacity: 0.85 });
+        const label = el("text", { x: x - fretW / 2, y: padT + boardH + 21, "text-anchor": "middle", "font-size": 12.5, "font-weight": 800, "font-family": "Consolas, monospace", fill: "#4a3d36" });
+        label.textContent = String(f);
+      }
+
+      const stringNames = ["e", "B", "G", "D", "A", "E"];
+      const stringLines = [];
+      for (let s = 0; s < 6; s++) {
+        const y = padT + 10 + s * ((boardH - 20) / 5);
+        const nameTxt = el("text", { x: padL - 22, y: y + 4.5, "text-anchor": "middle", "font-size": 13, "font-weight": 900, "font-family": "Consolas, monospace", fill: "#221b18" });
+        nameTxt.textContent = stringNames[s];
+        stringLines.push(el("line", { x1: padL - 6, y1: y, x2: padL + boardW, y2: y, stroke: "#2b221e", "stroke-width": (1.4 + s * 0.45).toFixed(2), class: "string-line" }));
+      }
+
+      const notesLayer = el("g", { class: "notes-layer" });
+      return {
+        stringLines,
+        notesLayer,
+        posToXY(stringIdx, fret) {
+          const y = padT + 10 + stringIdx * ((boardH - 20) / 5);
+          const x = fret === 0 ? padL - 2 : padL + (fret - 0.5) * fretW;
+          return { x, y };
+        }
+      };
+    }
+
+    /* ==========================================================================
+       3. 第 2 幕：五度圈涂鸦罗盘 + Canvas 实时波形示波器
+       ========================================================================== */
+    const FIFTHS = ["C", "G", "D", "A", "E", "B", "F♯", "D♭", "A♭", "E♭", "B♭", "F"];
+    function renderCompassSVG(activeIdx = 0) {
+      const svg = document.getElementById("compassSvg");
+      const ns = "http://www.w3.org/2000/svg";
+      svg.innerHTML = "";
+      const el = (tag, attrs = {}) => {
+        const n = document.createElementNS(ns, tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+        svg.appendChild(n);
+        return n;
+      };
+      el("circle", { cx: 90, cy: 90, r: 80, fill: "#ede2cc", stroke: "#241d1a", "stroke-width": 3 });
+      el("circle", { cx: 90, cy: 90, r: 44, fill: "#fbf5e8", stroke: "#241d1a", "stroke-width": 2.5, "stroke-dasharray": "4 3" });
+
+      FIFTHS.forEach((key, idx) => {
+        const ang = (idx / 12) * Math.PI * 2 - Math.PI / 2;
+        const x = 90 + Math.cos(ang) * 62;
+        const y = 90 + Math.sin(ang) * 62;
+        const isAct = idx === activeIdx;
+        if (isAct) {
+          el("circle", { cx: x, cy: y, r: 15, fill: "#c8332b", stroke: "#241d1a", "stroke-width": 2.2 });
+        }
+        const t = el("text", {
+          x, y: y + 4.5, "text-anchor": "middle", "font-size": isAct ? 13 : 11.5,
+          "font-weight": 900, fill: isAct ? "#fff" : "#221b18", "font-family": "Consolas, sans-serif"
+        });
+        t.textContent = key;
+      });
+
+      const centerTxt = el("text", { x: 90, y: 97, "text-anchor": "middle", "font-size": 24, "font-weight": 900, fill: "#b8352b" });
+      centerTxt.textContent = FIFTHS[activeIdx];
+    }
+    renderCompassSVG(0);
+
+    const scopeCanvas = document.getElementById("promoScope");
+    const scopeCtx = scopeCanvas.getContext("2d");
+    let scopePhase = 0;
+    function drawScope(dt) {
+      const w = scopeCanvas.width;
+      const h = scopeCanvas.height;
+      const amp = SoundFX.decayEnergy(dt) * (h * 0.34);
+      scopePhase += dt * 0.012;
+
+      scopeCtx.fillStyle = "#1b1715";
+      scopeCtx.fillRect(0, 0, w, h);
+
+      // 示波器网格线
+      scopeCtx.strokeStyle = "rgba(243, 210, 133, 0.14)";
+      scopeCtx.lineWidth = 1;
+      scopeCtx.beginPath();
+      scopeCtx.moveTo(0, h / 2); scopeCtx.lineTo(w, h / 2);
+      scopeCtx.stroke();
+
+      // 物理弦谐波合成波形
+      scopeCtx.strokeStyle = "#f3d285";
+      scopeCtx.lineWidth = 2.6;
+      scopeCtx.beginPath();
+      for (let x = 0; x <= w; x += 3) {
+        const u = x / w;
+        const env = Math.sin(u * Math.PI);
+        const y = h / 2 + env * amp * (
+          0.72 * Math.sin(u * 18 + scopePhase) +
+          0.28 * Math.sin(u * 38 - scopePhase * 1.4)
+        );
+        if (x === 0) scopeCtx.moveTo(x, y);
+        else scopeCtx.lineTo(x, y);
+      }
+      scopeCtx.stroke();
+    }
+
+    /* ==========================================================================
+       4. CAGED 数据与各幕动态脚本
+       ========================================================================== */
+    const ROLE_COLORS = { "1": "#c8332b", "3": "#2f669e", "5": "#3d7d47", "S": "#7c4299" };
+    const CAGED_SHAPES = [
+      { key: "C", label: "C Major · C Shape (0–3 品)", chordFreqs: [130.81, 164.81, 196.0, 261.63, 329.63], notes: [{ s: 4, f: 3, r: "1", t: "C" }, { s: 3, f: 2, r: "3", t: "E" }, { s: 2, f: 0, r: "5", t: "G" }, { s: 1, f: 1, r: "1", t: "C" }, { s: 0, f: 0, r: "3", t: "E" }, { s: 5, f: 3, r: "5", t: "G" }, { s: 2, f: 2, r: "S", t: "A" }, { s: 1, f: 3, r: "S", t: "D" }] },
+      { key: "A", label: "C Major · A Shape (3–5 品)", chordFreqs: [130.81, 196.0, 261.63, 329.63, 392.0], notes: [{ s: 4, f: 3, r: "1", t: "C" }, { s: 3, f: 5, r: "5", t: "G" }, { s: 2, f: 5, r: "1", t: "C" }, { s: 1, f: 5, r: "3", t: "E" }, { s: 0, f: 3, r: "5", t: "G" }, { s: 4, f: 5, r: "S", t: "D" }, { s: 0, f: 5, r: "S", t: "A" }] },
+      { key: "G", label: "C Major · G Shape (5–8 品)", chordFreqs: [130.81, 164.81, 196.0, 261.63, 329.63], notes: [{ s: 5, f: 8, r: "1", t: "C" }, { s: 4, f: 7, r: "3", t: "E" }, { s: 3, f: 5, r: "5", t: "G" }, { s: 2, f: 5, r: "1", t: "C" }, { s: 1, f: 5, r: "3", t: "E" }, { s: 0, f: 8, r: "1", t: "C" }, { s: 3, f: 7, r: "S", t: "A" }, { s: 1, f: 8, r: "S", t: "G" }] },
+      { key: "E", label: "C Major · E Shape (8–10 品)", chordFreqs: [130.81, 196.0, 261.63, 329.63, 392.0], notes: [{ s: 5, f: 8, r: "1", t: "C" }, { s: 4, f: 10, r: "5", t: "G" }, { s: 3, f: 10, r: "1", t: "C" }, { s: 2, f: 9, r: "3", t: "E" }, { s: 1, f: 8, r: "5", t: "G" }, { s: 0, f: 8, r: "1", t: "C" }, { s: 5, f: 10, r: "S", t: "D" }, { s: 1, f: 10, r: "S", t: "A" }] },
+      { key: "D", label: "C Major · D Shape (10–13 品)", chordFreqs: [261.63, 392.0, 523.25, 659.25], notes: [{ s: 3, f: 10, r: "1", t: "C" }, { s: 2, f: 12, r: "5", t: "G" }, { s: 1, f: 13, r: "1", t: "C" }, { s: 0, f: 12, r: "3", t: "E" }, { s: 4, f: 10, r: "5", t: "G" }, { s: 4, f: 12, r: "S", t: "A" }, { s: 0, f: 10, r: "S", t: "D" }] }
+    ];
+
+    const heroBoard = renderFretboardSVG(document.getElementById("heroFretboard"), { frets: 12, width: 980, height: 185 });
+    const cagedBoard = renderFretboardSVG(document.getElementById("cagedFretboard"), { frets: 14, width: 1020, height: 190 });
+
+    // 第 1 幕指板亮点
+    (() => {
+      const ns = "http://www.w3.org/2000/svg";
+      [{ s: 4, f: 3, r: "1", t: "C" }, { s: 3, f: 2, r: "3", t: "E" }, { s: 1, f: 1, r: "1", t: "C" }, { s: 5, f: 8, r: "1", t: "C" }, { s: 2, f: 9, r: "3", t: "E" }, { s: 3, f: 10, r: "1", t: "C" }].forEach((p) => {
+        const { x, y } = heroBoard.posToXY(p.s, p.f);
+        const g = document.createElementNS(ns, "g");
+        const c = document.createElementNS(ns, "circle");
+        c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", 12.5);
+        c.setAttribute("fill", ROLE_COLORS[p.r]); c.setAttribute("stroke", "#241d1a"); c.setAttribute("stroke-width", 2.5);
+        const tx = document.createElementNS(ns, "text");
+        tx.setAttribute("x", x); tx.setAttribute("y", y + 4.5); tx.setAttribute("text-anchor", "middle");
+        tx.setAttribute("fill", "#fff"); tx.setAttribute("font-size", 12); tx.setAttribute("font-weight", 900);
+        tx.textContent = p.t;
+        g.appendChild(c); g.appendChild(tx);
+        heroBoard.notesLayer.appendChild(g);
+      });
+    })();
+
+    let heroTimerIds = [];
+    function triggerHeroStrings() {
+      heroTimerIds.forEach(clearTimeout);
+      heroTimerIds = [];
+      const openFreqs = [329.63, 246.94, 196.0, 146.83, 110.0, 82.41];
+      [5, 4, 3, 2, 1, 0].forEach((sIdx, i) => {
+        heroTimerIds.push(setTimeout(() => {
+          const line = heroBoard.stringLines[sIdx];
+          line.classList.remove("vibrating");
+          void line.offsetWidth;
+          line.classList.add("vibrating");
+          SoundFX.pluck(openFreqs[sIdx], 0.8, 0.08);
+        }, 400 + i * 105));
+      });
+    }
+
+    let lastCagedIdx = -1;
+    function renderCagedShape(shapeIdx) {
+      if (shapeIdx === lastCagedIdx) return;
+      lastCagedIdx = shapeIdx;
+      const shape = CAGED_SHAPES[shapeIdx];
+      const ns = "http://www.w3.org/2000/svg";
+      document.querySelectorAll("#cagedBar .caged-pill").forEach((pill, idx) => pill.classList.toggle("current", idx === shapeIdx));
+      document.getElementById("cagedStatusText").textContent = shape.label;
+
+      cagedBoard.notesLayer.innerHTML = "";
+      shape.notes.forEach((n) => {
+        const { x, y } = cagedBoard.posToXY(n.s, n.f);
+        const g = document.createElementNS(ns, "g");
+        g.setAttribute("class", "fret-note hidden-note");
+        const c = document.createElementNS(ns, "circle");
+        c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", 13);
+        c.setAttribute("fill", ROLE_COLORS[n.r]); c.setAttribute("stroke", "#241d1a"); c.setAttribute("stroke-width", 2.5);
+        const tx = document.createElementNS(ns, "text");
+        tx.setAttribute("x", x); tx.setAttribute("y", y + 4.5); tx.setAttribute("text-anchor", "middle");
+        tx.setAttribute("fill", "#fff"); tx.setAttribute("font-size", 12); tx.setAttribute("font-weight", 900);
+        tx.textContent = n.t;
+        g.appendChild(c); g.appendChild(tx);
+        cagedBoard.notesLayer.appendChild(g);
+        requestAnimationFrame(() => g.classList.remove("hidden-note"));
+      });
+      SoundFX.strumChord(shape.chordFreqs, 45);
+    }
+
+    const NERD_DIALOGUES = [
+      { tag: "地下室死宅笔记", text: "“每天花 3 分钟用『找全部』模式扫完一个音名，两周后你看指板就像看母语一样自然！”", color: "#b8352b" },
+      { tag: "毒舌监工猫吐槽 😼", text: "“又在 5 品五声音阶来回搓？屋顶三位宗师都快睡着了，赶紧切到 G 把位连起来弹！”", color: "#241d1a" }
+    ];
+
+    /* ==========================================================================
+       5. 播放引擎（rAF 时间轴 + dt 限幅防切后台跳幕）
+       ========================================================================== */
+    const sceneEls = Array.from(document.querySelectorAll(".scene"));
+    const totalDuration = CONFIG.scenes.reduce((sum, s) => sum + s.duration, 0);
+
+    document.getElementById("badgeProjectName").textContent = CONFIG.projectName;
+    document.getElementById("creditsText").textContent = CONFIG.credits;
+
+    const timelineEl = document.getElementById("timeline");
+    const segFills = CONFIG.scenes.map((s, idx) => {
+      const seg = document.createElement("div");
+      seg.className = "seg";
+      seg.title = `第 ${idx + 1} 幕：${s.name}`;
+      const fill = document.createElement("div");
+      fill.className = "seg-fill";
+      seg.appendChild(fill);
+      seg.addEventListener("click", () => { SoundFX.unlock(); goToScene(idx); });
+      timelineEl.appendChild(seg);
+      return fill;
+    });
+
+    const state = {
+      currentIdx: 0,
+      sceneElapsed: 0,
+      playing: true,
+      lastTs: null,
+      subStep: -1
+    };
+
+    function activateScene(idx, fromPrevIdx = null) {
+      state.subStep = -1;
+      sceneEls.forEach((el, i) => {
+        el.classList.remove("active", "leaving");
+        if (i === idx) el.classList.add("active");
+        else if (i === fromPrevIdx) el.classList.add("leaving");
+      });
+
+      document.getElementById("sceneCounter").textContent =
+        `${String(idx + 1).padStart(2, "0")} / ${String(CONFIG.scenes.length).padStart(2, "0")}`;
+
+      if (idx === 0) triggerHeroStrings();
+      else if (idx === 1) { renderCompassSVG(0); SoundFX.pluck(261.63, 0.7, 0.08); }
+      else if (idx === 2) { lastCagedIdx = -1; renderCagedShape(0); }
+      else if (idx === 3) SoundFX.pluck(329.63, 0.7, 0.08);
+      else if (idx === 4) SoundFX.pluck(392.0, 0.7, 0.08);
+      else if (idx === 5) SoundFX.pluck(293.66, 0.7, 0.08);
+      else if (idx === 6) SoundFX.pluck(440.0, 0.7, 0.08);
+      else if (idx === 7) SoundFX.strumChord([261.63, 329.63, 392.0, 523.25], 60);
+    }
+
+    function updateSceneMicroAnimations(idx, ratio) {
+      if (idx === 1) {
+        // 第 2 幕：五度圈罗盘顺时针轮转 4 个调性 + 示波器标签联动
+        const step = Math.min(3, Math.floor(ratio * 4));
+        if (step !== state.subStep) {
+          state.subStep = step;
+          renderCompassSVG(step);
+          const tags = ["NECK CLEAN", "BRIDGE TWANG", "TUBE CRUNCH", "MELLOW JAZZ"];
+          document.getElementById("scopeToneTag").textContent = tags[step];
+          SoundFX.pluck([261.63, 293.66, 329.63, 392.0][step], 0.6, 0.06);
+        }
+      } else if (idx === 2) {
+        // 第 3 幕：CAGED 5 把位轮播
+        const shapeIdx = Math.min(CAGED_SHAPES.length - 1, Math.floor(ratio * CAGED_SHAPES.length));
+        renderCagedShape(shapeIdx);
+      } else if (idx === 4) {
+        // 第 5 幕：屋顶三宗师依次发言高亮
+        const step = Math.min(2, Math.floor(ratio * 3));
+        if (step !== state.subStep) {
+          state.subStep = step;
+          ["cardEJ", "cardTG", "cardGG"].forEach((id, i) => {
+            document.getElementById(id).classList.toggle("speaking", i === step);
+          });
+          SoundFX.pluck([329.63, 392.0, 493.88][step], 0.65, 0.07);
+        }
+      } else if (idx === 5) {
+        // 第 6 幕：死宅笔记 ↔ 毒舌黑猫吐槽切换
+        const step = ratio < 0.5 ? 0 : 1;
+        if (step !== state.subStep) {
+          state.subStep = step;
+          const d = NERD_DIALOGUES[step];
+          const tagEl = document.getElementById("promoNerdTag");
+          tagEl.textContent = d.tag;
+          tagEl.style.background = d.color;
+          document.getElementById("promoNerdQuote").textContent = d.text;
+        }
+      } else if (idx === 6) {
+        // 第 7 幕：4 档 Tele 音色卡片依次点亮
+        const step = Math.min(3, Math.floor(ratio * 4));
+        if (step !== state.subStep) {
+          state.subStep = step;
+          document.querySelectorAll("#toneGrid .tone-card").forEach((c, i) => c.classList.toggle("lit", i === step));
+          SoundFX.pluck([261.63, 329.63, 392.0, 493.88][step], 0.6, 0.06);
+        }
+      }
+    }
+
+    function goToScene(idx) {
+      const clamped = Math.max(0, Math.min(CONFIG.scenes.length - 1, idx));
+      const prev = state.currentIdx;
+      state.currentIdx = clamped;
+      state.sceneElapsed = 0;
+      state.lastTs = performance.now();
+      activateScene(clamped, prev);
+      updateProgressUI();
+    }
+
+    function updateProgressUI() {
+      let passedTotal = 0;
+      CONFIG.scenes.forEach((s, i) => {
+        let ratio = 0;
+        if (i < state.currentIdx) { ratio = 1; passedTotal += s.duration; }
+        else if (i === state.currentIdx) {
+          ratio = Math.min(1, state.sceneElapsed / s.duration);
+          passedTotal += Math.min(state.sceneElapsed, s.duration);
+        }
+        segFills[i].style.transform = `scaleX(${ratio})`;
+      });
+      document.getElementById("stageProgressFill").style.transform =
+        `scaleX(${Math.min(1, passedTotal / totalDuration)})`;
+    }
+
+    function tick(ts) {
+      if (state.lastTs === null) state.lastTs = ts;
+      // 关键保护：限制单帧最大 dt 为 100ms，防止切后台回来直接跳幕！
+      const dt = Math.min(ts - state.lastTs, 100);
+      state.lastTs = ts;
+
+      if (state.currentIdx === 1) drawScope(dt);
+
+      if (state.playing) {
+        state.sceneElapsed += dt;
+        const curDur = CONFIG.scenes[state.currentIdx].duration;
+        const ratio = Math.min(0.999, state.sceneElapsed / curDur);
+        updateSceneMicroAnimations(state.currentIdx, ratio);
+
+        if (state.sceneElapsed >= curDur) {
+          if (state.currentIdx < CONFIG.scenes.length - 1) {
+            goToScene(state.currentIdx + 1);
+          } else if (CONFIG.loop) {
+            goToScene(0);
+          } else {
+            state.sceneElapsed = curDur;
+            setPlaying(false);
+          }
+        }
+        updateProgressUI();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function setPlaying(flag) {
+      state.playing = flag;
+      state.lastTs = performance.now();
+      document.getElementById("btnPlayPause").textContent = flag ? "暂停" : "播放";
+    }
+
+    /* ==========================================================================
+       6. 舞台等比缩放 & 快捷键控制
+       ========================================================================== */
+    function fitStage() {
+      const stage = document.getElementById("stage");
+      const pad = document.body.classList.contains("hud-hidden") ? 0 : 28;
+      const scale = Math.min((window.innerWidth - pad) / 1280, (window.innerHeight - pad) / 720);
+      stage.style.transform = `scale(${scale})`;
+    }
+    window.addEventListener("resize", fitStage);
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function toggleHud() {
+      const hidden = document.body.classList.toggle("hud-hidden");
+      fitStage();
+      if (hidden) showToast("已进入纯净录屏模式，按 H 恢复控制条");
+    }
+
+    document.getElementById("btnPlayPause").addEventListener("click", () => {
+      SoundFX.unlock();
+      if (!state.playing && state.currentIdx === CONFIG.scenes.length - 1 &&
+          state.sceneElapsed >= CONFIG.scenes[state.currentIdx].duration) {
+        goToScene(0);
+        setPlaying(true);
+      } else {
+        setPlaying(!state.playing);
+      }
+    });
+    document.getElementById("btnPrev").addEventListener("click", () => { SoundFX.unlock(); goToScene(state.currentIdx - 1); });
+    document.getElementById("btnNext").addEventListener("click", () => { SoundFX.unlock(); goToScene(state.currentIdx + 1); });
+    document.getElementById("btnReplay").addEventListener("click", () => { SoundFX.unlock(); goToScene(0); setPlaying(true); });
+    document.getElementById("btnSound").addEventListener("click", (e) => {
+      const on = SoundFX.toggle();
+      e.currentTarget.textContent = on ? "音效：开" : "音效：关";
+      if (on) SoundFX.pluck(329.63, 0.5, 0.08);
+    });
+    document.getElementById("btnHideHud").addEventListener("click", toggleHud);
+
+    window.addEventListener("pointerdown", () => SoundFX.unlock(), { once: true });
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") { e.preventDefault(); document.getElementById("btnPlayPause").click(); }
+      else if (e.code === "ArrowRight") goToScene(state.currentIdx + 1);
+      else if (e.code === "ArrowLeft") goToScene(state.currentIdx - 1);
+      else if (e.key === "r" || e.key === "R") document.getElementById("btnReplay").click();
+      else if (e.key === "h" || e.key === "H") toggleHud();
+      else if (e.key === "m" || e.key === "M") document.getElementById("btnSound").click();
+    });
+
+    fitStage();
+    activateScene(0);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

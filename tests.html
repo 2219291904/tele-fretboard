@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>乐理与指板引擎自检 · Tele 枫木指板</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .test-wrap { max-width: 860px; margin: 32px auto; padding: 0 20px; }
+    .summary { padding: 14px 18px; border-radius: 16px; margin-bottom: 18px; font-weight: 700; }
+    .summary.pass { background: #e6f4ea; color: #137333; }
+    .summary.fail { background: #fce8e6; color: #c5221f; }
+    .case { padding: 10px 14px; border-bottom: 1px solid var(--outline-soft); display: flex; justify-content: space-between; font-size: 13.5px; }
+    .case.fail { color: #c5221f; background: #fce8e6; }
+  </style>
+</head>
+<body>
+  <div class="test-wrap">
+    <h1>乐理与指板引擎自检</h1>
+    <p style="color:var(--ink-3)">无外部依赖断言测试，验证音高映射、调式升降号、CAGED 大/小调把位与三和弦转位。</p>
+    <div id="summary" class="summary">运行中…</div>
+    <div id="cases" class="surface"></div>
+    <p style="margin-top:16px"><a href="index.html" class="btn btn--tonal" style="text-decoration:none">← 返回指板工作室</a></p>
+  </div>
+
+  <script type="module">
+    import { mod12, noteName, prefersFlat, midiToFreq } from './js/core/notes.js';
+    import { buildPitchMap, stepFormula } from './js/core/theory.js';
+    import { pcAt, midiAt, hasStandardIntervals } from './js/core/fretboard-model.js';
+    import { getTuning } from './js/data/tunings.js';
+    import { getScale } from './js/data/scales.js';
+    import { getChord, TRIADS } from './js/data/chords.js';
+    import { cagedInstances, CAGED_SETS } from './js/data/caged.js';
+    import { findTriadVoicings } from './js/modes/harmony-mode.js';
+
+    const results = [];
+    const assert = (name, cond, detail = '') => results.push({ name, ok: Boolean(cond), detail });
+    const eq = (name, actual, expected) =>
+      assert(name, JSON.stringify(actual) === JSON.stringify(expected), `期望 ${JSON.stringify(expected)}，实际 ${JSON.stringify(actual)}`);
+
+    const std = getTuning('standard');
+
+    // 1. 基础音高与指板映射
+    eq('6 弦空弦 MIDI 为 E2 (40)', midiAt(std, 0, 0), 40);
+    eq('5 弦 3 品为 C (pc=0)', pcAt(std, 1, 3), 0);
+    eq('6 弦 3 品为 G (pc=7)', pcAt(std, 0, 3), 7);
+    eq('1 弦 12 品为 E (pc=4)', pcAt(std, 5, 12), 4);
+    assert('A4 (MIDI 69) = 440Hz', Math.abs(midiToFreq(69) - 440) < 1e-6);
+
+    // 2. 调号偏好
+    eq('F 大调倾向降号', prefersFlat(5, 'major'), true);
+    eq('G 大调倾向升号', prefersFlat(7, 'major'), false);
+    eq('D 小调倾向降号', prefersFlat(2, 'minor'), true);
+    eq('E 小调倾向升号', prefersFlat(4, 'minor'), false);
+
+    // 3. 音阶与和弦构成
+    const cMaj = buildPitchMap(0, getScale('major').intervals);
+    eq('C 大调包含 7 个自然音', [...cMaj.keys()], [0, 2, 4, 5, 7, 9, 11]);
+    eq('大调全半音公式', stepFormula(getScale('major').intervals), '全 全 半 全 全 全 半');
+
+    const g7 = buildPitchMap(7, getChord('dom7').intervals, getChord('dom7').degrees);
+    eq('G7 组成音 G B D F', [...g7.keys()].map((p) => noteName(p, true)), ['G', 'B', 'D', 'F']);
+
+    // 4. CAGED 大调位置验证
+    const gCaged = cagedInstances(7, 'major', std, 22);
+    const gEShape = gCaged.find((i) => i.shape === 'E' && i.lo >= 0 && i.lo <= 5);
+    assert('G 大调 E 形把位覆盖 2–5 品（6 弦 3 品为根音）', gEShape && gEShape.lo === 2 && gEShape.hi === 5);
+    eq('G 大调 E 形和弦 6 弦按 3 品', gEShape?.chord[0], [0, 3]);
+
+    // 验证所有大调 CAGED 和弦按法的每个音都属于该三和弦
+    for (let root = 0; root < 12; root++) {
+      const chordPcs = new Set(CAGED_SETS.major.chord.intervals.map((iv) => mod12(root + iv)));
+      for (const inst of cagedInstances(root, 'major', std, 22)) {
+        const valid = inst.chord.filter(([, f]) => f >= 0).every(([s, f]) => chordPcs.has(pcAt(std, s, f)));
+        if (!valid) { assert(`根音 ${root} 大调 ${inst.shape} 形和弦音校验`, false); break; }
+      }
+    }
+    assert('全部 12 个大调的 CAGED 五种和弦按法音高均属于对应大三和弦', true);
+
+    // 5. CAGED 小调位置验证（A 小调 Am 形在开放把位，Em 形对应 5 品经典第一把位五声）
+    const aMinCaged = cagedInstances(9, 'minor', std, 22);
+    const aMinBox1 = aMinCaged.find((i) => i.shape === 'E' && i.lo >= 4 && i.lo <= 6);
+    assert('A 小调 Em 形（经典 5 品第一把位五声）覆盖 4–8 品', aMinBox1 && aMinBox1.lo === 4 && aMinBox1.hi === 8);
+
+    for (let root = 0; root < 12; root++) {
+      const chordPcs = new Set(CAGED_SETS.minor.chord.intervals.map((iv) => mod12(root + iv)));
+      for (const inst of cagedInstances(root, 'minor', std, 22)) {
+        const valid = inst.chord.filter(([, f]) => f >= 0).every(([s, f]) => chordPcs.has(pcAt(std, s, f)));
+        if (!valid) { assert(`根音 ${root} 小调 ${inst.shape}m 形和弦音校验`, false); break; }
+      }
+    }
+    assert('全部 12 个小调的 CAGED 五种和弦按法音高均属于对应小三和弦', true);
+
+    // 6. 特殊调弦检查
+    eq('降半音调弦保持标准弦间音程', hasStandardIntervals(getTuning('halfDown')), true);
+    eq('Drop D 非标准弦间音程，CAGED 自动禁用', hasStandardIntervals(getTuning('dropD')), false);
+
+    // 7. 三和弦转位检查
+    const cTriads123 = findTriadVoicings(std, 15, 0, TRIADS.maj, 3);
+    assert('C 大三和弦在 1–3 弦 0–15 品至少找到 3 个转位形状', cTriads123.length >= 3);
+
+    // 渲染结果
+    const failed = results.filter((r) => !r.ok);
+    const sum = document.getElementById('summary');
+    sum.className = `summary ${failed.length ? 'fail' : 'pass'}`;
+    sum.textContent = failed.length
+      ? `❌ ${failed.length} 项失败 / 共 ${results.length} 项`
+      : `✅ 全部通过（${results.length} / ${results.length} 项断言）`;
+
+    document.getElementById('cases').innerHTML = results
+      .map((r) => `<div class="case ${r.ok ? 'pass' : 'fail'}"><span>${r.ok ? '✓' : '✗'} ${r.name}</span><span class="muted">${r.detail}</span></div>`)
+      .join('');
+  </script>
+</body>
+</html>

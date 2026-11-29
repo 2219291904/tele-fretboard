@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tele 指板地下室 · CAGED 与乐理涂鸦本</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gloria+Hallelujah&family=Patrick+Hand&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='4' y='4' width='56' height='56' rx='16' fill='%23efe5d2' stroke='%23231d1a' stroke-width='4'/><rect x='10' y='20' width='44' height='24' rx='5' fill='%23f0ca7d' stroke='%23231d1a' stroke-width='3'/><circle cx='32' cy='32' r='7' fill='%23c8332b' stroke='%23231d1a' stroke-width='2.5'/></svg>">
+  <link rel="stylesheet" href="css/style.css?v=14">
+</head>
+<body>
+  <!-- 手绘地下室羊皮纸背景层：暗角 + 墨点肌理 + 水彩晕染 -->
+  <div class="ambient" id="ambient" aria-hidden="true">
+    <div class="ambient__dots"></div>
+    <div class="ambient__orb ambient__orb--a"></div>
+    <div class="ambient__orb ambient__orb--b"></div>
+    <div class="ambient__vignette"></div>
+    <div class="ambient__pulse" id="ambient-pulse"></div>
+  </div>
+
+  <div class="studio">
+    <!-- 1. 手绘感顶栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true"><span class="brand__dot"></span></span>
+        <span class="brand__name">Tele 涂鸦本</span>
+      </div>
+
+      <nav class="nav-rail" id="nav-rail" aria-label="模式切换">
+        <span class="nav-rail__glider" id="nav-glider" aria-hidden="true"></span>
+        <div class="nav-rail__items" id="tabs"></div>
+      </nav>
+
+      <div class="toolbar" id="toolbar"></div>
+    </header>
+
+    <!-- 2. 上方手写大字调性抬头 · 五度圈涂鸦罗盘 · 电子管声波盒 -->
+    <section class="hero-bar" aria-label="调性罗盘与实时声波">
+      <div class="hero-lead" id="hero-lead"></div>
+      <div class="compass" id="compass"></div>
+      <div class="scope-pod" id="scope-pod" title="实时电吉他物理声波示波器">
+        <div class="scope-pod__head">
+          <span class="scope-pod__led"></span>
+          <span class="scope-pod__tag" id="scope-tag">NECK CLEAN</span>
+        </div>
+        <canvas id="scope" class="scope-canvas"></canvas>
+      </div>
+    </section>
+
+    <!-- 3. 核心舞台：屋顶三宗师 + 手绘墨线 Telecaster 枫木指板 -->
+    <main class="stage-wrap">
+      <section class="canvas" aria-label="吉他指板画布">
+        <div class="rail-slot" id="rail-slot"></div>
+
+        <div class="board-wrap">
+          <div class="fretboard-scroll">
+            <svg id="fretboard" class="fretboard" role="img" aria-label="Telecaster 枫木指板与琴身拾音器"></svg>
+          </div>
+        </div>
+
+        <div class="canvas-foot">
+          <div class="tone-strip" id="tone-strip"></div>
+          <div class="echo" id="echo" aria-live="polite">点按品格试听 · 点击琴身拾音器切换音色</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 4. 指板下方：《以撒的结合 × 喵喵的结合》地下室吉他死宅 & 毒舌监工猫练琴建议栏！ -->
+    <section class="nerd-alley" id="nerd-slot" aria-label="地下室吉他死宅练琴建议"></section>
+
+    <!-- 5. 底部居中手绘胶囊坞 -->
+    <footer class="dock-zone">
+      <div class="dock" id="dock" role="toolbar" aria-label="控制台"></div>
+    </footer>
+  </div>
+
+  <script>
+    if (location.protocol === 'file:') {
+      var s = document.createElement('script');
+      s.src = 'js/app.bundle.js?v=14';
+      document.body.appendChild(s);
+    }
+  </script>
+  <script type="module">
+    if (location.protocol !== 'file:') import('./js/main.js?v=14');
+  </script>
+</body>
+</html>

@@ -1,0 +1,2496 @@
+/* ==========================================================================
+   Tele 指板地下室涂鸦本 · Edmund McMillen (Isaac × Mewgenics) 手绘墨线独立游戏美学
+   ========================================================================== */
+
+:root {
+  --bg: #ede2cc;
+  --surface: #fbf5e8;
+  --surface-glass: #fbf5e8;
+  --surface-tint: #e3d6bc;
+  --surface-hover: #d7c7a9;
+  --outline: #241d1a;
+  --outline-soft: #bba98e;
+  --ink-shadow: #241d1a;
+
+  --ink: #221b18;
+  --ink-2: #4a3d36;
+  --ink-3: #78675b;
+
+  --primary: #b8352b;
+  --primary-soft: #f3d285;
+  --primary-ink: #221b18;
+
+  --role-root: #c8332b;
+  --role-third: #2f669e;
+  --role-fifth: #3d7d47;
+  --role-seventh: #7c4299;
+  --role-tension: #cc6b19;
+  --role-other: #362d29;
+
+  --shadow-canvas: 4px 5px 0 #241d1a;
+  --shadow-dock: 3.5px 4.5px 0 #241d1a;
+  --shadow-pop: 4px 5px 0 #241d1a;
+  --shadow-sm: 2px 2.5px 0 #241d1a;
+
+  --spring: cubic-bezier(0.22, 1.35, 0.36, 1);
+  --smooth: cubic-bezier(0.2, 0, 0, 1);
+
+  /* 手绘不对称歪扭圆角 —— 告别死板工业直尺框！ */
+  --r-2xl: 26px 19px 28px 21px / 21px 27px 20px 25px;
+  --r-xl: 22px 16px 24px 18px / 18px 23px 17px 21px;
+  --r-lg: 17px 13px 18px 14px / 14px 18px 13px 16px;
+  --r-md: 12px 9px 13px 10px / 10px 13px 9px 12px;
+  --r-pill: 255px 26px 225px 26px / 26px 225px 26px 255px;
+
+  --hand-font: "Patrick Hand", "Gloria Hallelujah", "ZCOOL KuaiLe", "Segoe Print", "MV Boli", "Comic Sans MS", "YouYuan", cursive, sans-serif;
+}
+
+[data-theme="dark"] {
+  --bg: #1a1614;
+  --surface: #26201d;
+  --surface-glass: #26201d;
+  --surface-tint: #342c28;
+  --surface-hover: #423833;
+  --outline: #d8c8b0;
+  --outline-soft: #594d45;
+  --ink-shadow: #0d0a09;
+
+  --ink: #f2e7d5;
+  --ink-2: #cbbba4;
+  --ink-3: #968674;
+
+  --primary: #e06353;
+  --primary-soft: #5e382b;
+  --primary-ink: #f9ebd6;
+
+  --shadow-canvas: 4px 5px 0 #0d0a09;
+  --shadow-dock: 3.5px 4.5px 0 #0d0a09;
+  --shadow-pop: 4px 5px 0 #0d0a09;
+  --shadow-sm: 2px 2.5px 0 #0d0a09;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--hand-font);
+  font-size: 15px;
+  line-height: 1.45;
+  letter-spacing: 0.2px;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.28s var(--smooth), color 0.28s var(--smooth);
+}
+
+button, select, input {
+  font: inherit;
+  color: inherit;
+}
+
+/* ---------- 氛围背景层（细点阵 + 随调流转弥散极光 + 声波呼吸脉冲） ---------- */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  --aura-a: rgba(251, 191, 36, 0.22);
+  --aura-b: rgba(59, 130, 246, 0.16);
+}
+
+.ambient__dots {
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  opacity: 0.085;
+  background-image: radial-gradient(circle, currentColor 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 85% 78% at 50% 50%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 78% at 50% 50%, #000 35%, transparent 100%);
+}
+
+[data-theme="dark"] .ambient__dots {
+  opacity: 0.12;
+}
+
+.ambient__orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(85px);
+  transition: background-color 0.9s ease, transform 1.2s var(--smooth);
+}
+
+.ambient__orb--a {
+  width: 56vw;
+  height: 46vh;
+  top: -10vh;
+  left: -6vw;
+  background: var(--aura-a);
+}
+
+.ambient__orb--b {
+  width: 52vw;
+  height: 48vh;
+  bottom: -12vh;
+  right: -6vw;
+  background: var(--aura-b);
+}
+
+/* 以撒地下室手绘羊皮纸四角暗角晕影 */
+.ambient__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 75% at 50% 50%, transparent 55%, rgba(52, 36, 20, 0.16) 100%);
+}
+
+[data-theme="dark"] .ambient__vignette {
+  background: radial-gradient(ellipse 80% 75% at 50% 50%, transparent 48%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+.ambient__pulse {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 680px;
+  height: 300px;
+  margin-left: -340px;
+  margin-top: -150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--aura-a), transparent 70%);
+  filter: blur(44px);
+  opacity: 0;
+  transform: scale(0.82);
+}
+
+.ambient__pulse.is-blooming {
+  animation: auraSoundBloom 0.72s ease-out;
+}
+
+@keyframes auraSoundBloom {
+  0%   { opacity: 0.75; transform: scale(0.86); }
+  100% { opacity: 0; transform: scale(1.38); }
+}
+
+/* ---------- 五段式地下室涂鸦本布局 ---------- */
+.studio {
+  position: relative;
+  z-index: 1;
+  max-width: 1500px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: 12px 24px 18px;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---------- 上方视觉锚点层：大字调性抬头 · 五度圈罗盘 · 实时示波器 ---------- */
+.hero-bar {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) auto minmax(200px, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 6px 4px 2px;
+}
+
+@media (max-width: 960px) {
+  .hero-bar {
+    grid-template-columns: 1fr auto;
+  }
+  .compass {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+.hero-lead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hero-lead__main {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1.08;
+  letter-spacing: 0.4px;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  transform: rotate(-1deg);
+  transform-origin: left center;
+}
+
+.hero-lead__main span {
+  font-weight: 600;
+  font-size: 23px;
+  color: var(--primary);
+}
+
+.hero-lead__sub {
+  font-size: 13.5px;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+/* 五度圈手绘罗盘条 */
+.compass {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: 2.3px solid var(--outline);
+  box-shadow: var(--shadow-sm);
+  transform: rotate(-0.5deg);
+}
+
+.compass__node {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--r-pill);
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s var(--spring);
+}
+
+.compass__node small {
+  font-size: 10.5px;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+.compass__node:hover {
+  background: var(--surface-tint);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.compass__node:active { transform: scale(0.94); }
+
+.compass__node.is-center {
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  font-weight: 700;
+  cursor: default;
+}
+
+.compass__node.is-center small {
+  color: var(--primary);
+}
+
+.compass__arc {
+  color: var(--ink-3);
+  font-size: 11px;
+  opacity: 0.55;
+  user-select: none;
+}
+
+.compass__rel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: var(--r-pill);
+  border: 1px dashed var(--outline);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s var(--spring);
+}
+
+.compass__rel:hover {
+  border-style: solid;
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--surface-tint);
+}
+
+/* 实时声波示波器涂鸦盒 */
+.scope-pod {
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 14px 6px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 2.3px solid var(--outline);
+  box-shadow: var(--shadow-sm);
+  transform: rotate(0.7deg);
+}
+
+.scope-pod__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.scope-pod__led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #188038;
+  box-shadow: 0 0 6px rgba(24, 128, 56, 0.55);
+}
+
+.scope-pod__tag {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  color: var(--ink-3);
+}
+
+.scope-canvas {
+  width: 196px;
+  height: 34px;
+  display: block;
+}
+
+/* ---------- 1. 极简顶栏 ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.brand__mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 11px 8px 12px 9px;
+  background: #f2c872;
+  border: 2.2px solid var(--outline);
+  display: grid;
+  place-items: center;
+  box-shadow: 2px 2px 0 var(--ink-shadow);
+  transform: rotate(-3deg);
+}
+
+.brand__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--role-root);
+  border: 1.5px solid var(--outline);
+}
+
+.brand__name {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+@media (max-width: 780px) {
+  .brand__name { display: none; }
+}
+
+/* 顶部模式滑动胶囊（手绘墨线槽） */
+.nav-rail {
+  position: relative;
+  display: inline-flex;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--surface-tint);
+  border: 2.2px solid var(--outline);
+  box-shadow: var(--shadow-sm);
+  transform: rotate(0.3deg);
+}
+
+.nav-rail__glider {
+  position: absolute;
+  top: 3.5px;
+  bottom: 3.5px;
+  left: 0;
+  width: 72px;
+  border-radius: var(--r-pill);
+  background: var(--primary-soft);
+  border: 2px solid var(--outline);
+  transition: transform 0.34s var(--spring), width 0.34s var(--spring);
+  pointer-events: none;
+}
+
+[data-theme="dark"] .nav-rail__glider {
+  background: var(--primary-soft);
+}
+
+.nav-rail__items {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  z-index: 1;
+}
+
+.nav-btn {
+  border: 0;
+  background: transparent;
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.18s var(--smooth), transform 0.12s var(--smooth);
+}
+
+.nav-btn:hover { color: var(--ink); }
+.nav-btn:active { transform: scale(0.96); }
+.nav-btn.is-active { color: var(--ink); font-weight: 700; }
+[data-theme="dark"] .nav-btn.is-active { color: var(--primary-ink); }
+
+/* 右侧极简图标级工具条 */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.toolbar-seg {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: var(--surface-tint);
+  border: 2.2px solid var(--outline);
+  box-shadow: var(--shadow-sm);
+  gap: 1px;
+  transform: rotate(-0.4deg);
+}
+
+.toolbar-seg__btn {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  height: 27px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.18s var(--smooth), transform 0.14s var(--spring);
+}
+
+.toolbar-seg__btn:hover { color: var(--ink); }
+.toolbar-seg__btn:active { transform: scale(0.94); }
+.toolbar-seg__btn.is-active { color: var(--ink); }
+[data-theme="dark"] .toolbar-seg__btn.is-active { color: var(--primary-ink); }
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 53% 47% 52% 48% / 48% 52% 47% 53%;
+  border: 2.2px solid var(--outline);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.16s, transform 0.16s var(--spring), box-shadow 0.12s;
+}
+
+.icon-btn:hover {
+  background: var(--primary-soft);
+  transform: translateY(-1px) rotate(3deg);
+}
+
+.icon-btn:active {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 0.5px 1px 0 var(--ink-shadow);
+}
+
+.icon-btn.is-on {
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+}
+
+.tool-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--outline);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s, transform 0.15s var(--spring);
+}
+
+.tool-pill:hover {
+  background: var(--primary-soft);
+}
+
+.tool-pill:active { transform: translate(1.5px, 1.5px); }
+.tool-pill.is-on {
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+}
+
+/* 悬浮菜单（手绘羊皮纸弹窗） */
+.pop-menu {
+  position: relative;
+}
+
+.pop-menu summary { list-style: none; }
+.pop-menu summary::-webkit-details-marker { display: none; }
+
+.popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: 290px;
+  padding: 15px;
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  border: 2.5px solid var(--outline);
+  box-shadow: var(--shadow-pop);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: popInDown 0.2s var(--spring);
+}
+
+.popover--up {
+  top: auto;
+  right: auto;
+  left: 0;
+  bottom: calc(100% + 14px);
+  width: 380px;
+  max-width: calc(100vw - 32px);
+  animation: popInUp 0.22s var(--spring);
+}
+
+@keyframes popInDown {
+  from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes popInUp {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---------- 2. 纯净大指板画布（绝对主角，四周充足留白） ---------- */
+.stage-wrap {
+  position: relative;
+  width: 100%;
+  margin-top: 28px;
+}
+
+/* ==========================================================================
+   舞台屋顶三宗师剧场（Ted Greene · Guthrie Govan · Eric Johnson）
+   ========================================================================== */
+.maestro-stage {
+  position: absolute;
+  width: 98px;
+  height: 78px;
+  z-index: 12;
+  cursor: pointer;
+  user-select: none;
+  transform-origin: 50% 95%;
+  transition: opacity 0.42s var(--smooth), transform 0.44s var(--spring), filter 0.25s;
+}
+
+/* 左席：Ted Greene（3–7品温暖和声甜区上方） */
+.tg-stage {
+  left: 25%;
+  bottom: calc(100% - 17px);
+}
+
+/* 中席：Guthrie Govan（9–13品融合点弦中枢上方） */
+.gg-stage {
+  left: 49%;
+  bottom: calc(100% - 7px);
+}
+
+/* 右席：Eric Johnson（15–19品高音独奏甜区上方） */
+.ej-stage {
+  right: 17%;
+  bottom: calc(100% - 7px);
+}
+
+.maestro-stage.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(20px) scale(0.88);
+}
+
+.maestro-stage.is-onstage {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* 对琴模式（Trade Fours）：正在出招的大师放大聚光，旁听的两位柔和退后并点头打拍子！ */
+.maestro-stage.is-onstage.is-soloing {
+  z-index: 16;
+  transform: translateY(-3px) scale(1.1);
+  filter: drop-shadow(0 6px 14px rgba(11, 87, 208, 0.18));
+}
+
+.maestro-stage.is-onstage.is-listening {
+  opacity: 0.76;
+  transform: scale(0.95);
+}
+
+.maestro-stage.is-onstage.is-listening .ej-note,
+.maestro-stage.is-onstage.is-listening .tg-note,
+.maestro-stage.is-onstage.is-listening .gg-note {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+.maestro-stage:hover .ej-svg,
+.maestro-stage:hover .tg-svg,
+.maestro-stage:hover .gg-svg {
+  transform: translateY(-2.5px);
+}
+
+.ej-svg, .tg-svg, .gg-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: transform 0.2s var(--spring);
+}
+
+/* 顶部「⚡ 对琴」手绘漫画按钮 */
+.jam-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 2.2px solid var(--outline);
+  background: var(--primary-soft);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transform: rotate(0.8deg);
+  transition: all 0.2s var(--spring);
+}
+
+.jam-btn:hover {
+  background: #f5c453;
+  transform: translateY(-1.5px) rotate(-1deg);
+}
+
+.jam-btn:active {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 0.5px 1px 0 var(--ink-shadow);
+}
+
+.jam-btn.is-live {
+  background: var(--primary);
+  border-color: var(--outline);
+  color: #ffffff;
+  animation: streakPulse 1.4s ease-in-out infinite;
+}
+
+[data-theme="dark"] .jam-btn.is-live {
+  color: #fffdf7;
+}
+
+/* 台词与导师点评气泡（手绘漫画对白框） */
+.maestro-bubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%) rotate(-0.8deg);
+  width: max-content;
+  max-width: 242px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.4;
+  padding: 6px 12px;
+  border-radius: 18px 13px 19px 14px / 14px 18px 13px 17px;
+  background: var(--surface);
+  border: 2.2px solid var(--outline);
+  box-shadow: 2.5px 3px 0 var(--ink-shadow);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  pointer-events: none;
+  z-index: 25;
+}
+
+/* 小三角尖嘴指向说话的大师 */
+.maestro-bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border: 5px solid transparent;
+  border-top-color: var(--surface);
+}
+
+.maestro-stage.is-talking {
+  z-index: 20;
+}
+
+.maestro-bubble.is-pop {
+  animation: ejBubblePop 0.28s var(--spring);
+}
+
+@keyframes ejBubblePop {
+  from { opacity: 0; transform: translate(-50%, 6px) scale(0.9); }
+  to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+/* Google Doodle 干净矢量配色 */
+.ej-shadow {
+  fill: rgba(15, 23, 42, 0.09);
+}
+
+[data-theme="dark"] .ej-shadow {
+  fill: rgba(0, 0, 0, 0.35);
+}
+
+.ej-limb, .ej-arm {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ej-jacket {
+  fill: #334155;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+[data-theme="dark"] .ej-jacket {
+  fill: #475569;
+}
+
+.ej-shirt, .ej-cuff {
+  fill: #ffffff;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.ej-strap {
+  fill: none;
+  stroke: #1e293b;
+  stroke-width: 2.2;
+}
+
+.ej-face, .ej-hand {
+  fill: #fdecd2;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+/* EJ 标志性金棕偏分羽翼长刘海 */
+.ej-hair {
+  fill: #d8a24a;
+  stroke: var(--ink);
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+}
+
+.ej-hair-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.ej-eye, .ej-smile {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.ej-eye--bliss { display: none; }
+
+/* 怀里的迷你奶油黄枫木颈电吉他 */
+.ej-gbody {
+  fill: #f2c464;
+  stroke: var(--ink);
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+}
+
+.ej-gpickguard {
+  fill: #1e293b;
+}
+
+.ej-gneck {
+  stroke: #efd093;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+
+.ej-ghead {
+  fill: #efd093;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.ej-gstring {
+  stroke: var(--ink);
+  stroke-width: 0.9;
+  opacity: 0.55;
+}
+
+.ej-note {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--primary);
+  opacity: 0;
+}
+
+.ej-legs--sit { display: none; }
+
+.ej-upper, .ej-head, .ej-guitar, .ej-hand-fretting, .ej-arm-picking, .ej-sit-l, .ej-sit-r, .ej-leg-l, .ej-leg-r {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* 姿态 1：Cliffs of Dover 专注俯身五声瀑布速弹 */
+.ej-stage.is-onstage.pose--dover .ej-upper {
+  transform-origin: 50% 90%;
+  animation: ejGrooveBob 0.68s ease-in-out infinite alternate;
+}
+
+.ej-stage.is-onstage.pose--dover .ej-head {
+  animation: ejDoverNod 0.68s ease-in-out infinite alternate;
+}
+
+.ej-stage.is-onstage.pose--dover .ej-hand-fretting {
+  animation: ejCascadeSlide 1.35s ease-in-out infinite alternate;
+}
+
+.ej-stage.is-onstage.pose--dover .ej-arm-picking {
+  animation: ejHybridPick 0.22s ease-in-out infinite alternate;
+}
+
+.ej-stage.is-onstage.pose--dover .ej-note--1,
+.ej-stage.is-onstage.pose--violin .ej-note--1 {
+  animation: ejNoteFloat 1.8s ease-out infinite;
+}
+
+.ej-stage.is-onstage.pose--dover .ej-note--2,
+.ej-stage.is-onstage.pose--violin .ej-note--2 {
+  animation: ejNoteFloat 1.8s ease-out 0.85s infinite;
+}
+
+/* 姿态 2：仰望闭眼“小提琴音色”高把位长推弦揉弦（Violin-Tone Bend） */
+.ej-stage.is-onstage.pose--violin .ej-eye--open { display: none; }
+.ej-stage.is-onstage.pose--violin .ej-eye--bliss { display: inline; }
+
+.ej-stage.is-onstage.pose--violin .ej-upper {
+  transform-origin: 50% 92%;
+  animation: ejViolinLean 1.5s ease-in-out infinite alternate;
+}
+
+.ej-stage.is-onstage.pose--violin .ej-head {
+  animation: ejViolinSky 1.5s ease-in-out infinite alternate;
+}
+
+.ej-stage.is-onstage.pose--violin .ej-guitar {
+  transform-origin: 30% 60%;
+  animation: ejGuitarTiltUp 1.5s ease-in-out infinite alternate;
+}
+
+.ej-stage.is-onstage.pose--violin .ej-hand-fretting {
+  animation: ejHighVibrato 0.26s ease-in-out infinite alternate;
+}
+
+/* 姿态 3：安静坐在指板卡片屋顶边沿晃腿试琴 */
+.ej-stage.pose--sit {
+  bottom: calc(100% - 17px);
+}
+.ej-stage.pose--sit .ej-shadow { display: none; }
+.ej-stage.pose--sit .ej-legs--stand { display: none; }
+.ej-stage.pose--sit .ej-legs--sit { display: inline; }
+
+.ej-stage.is-onstage.pose--sit .ej-sit-l {
+  transform-origin: 50% 10%;
+  animation: ejSwingLeg 1.1s ease-in-out infinite alternate;
+}
+.ej-stage.is-onstage.pose--sit .ej-sit-r {
+  transform-origin: 50% 10%;
+  animation: ejSwingLeg 1.1s ease-in-out 0.55s infinite alternate;
+}
+.ej-stage.is-onstage.pose--sit .ej-head {
+  animation: ejDoverNod 1.4s ease-in-out infinite alternate;
+}
+.ej-stage.is-onstage.pose--sit .ej-arm-picking {
+  animation: ejHybridPick 0.48s ease-in-out infinite alternate;
+}
+
+/* 姿态 4：Austin 舞台潇洒漫步边走边弹 */
+.ej-stage.is-onstage.pose--stroll .ej-rig {
+  animation: ejStageStroll 4.6s ease-in-out infinite alternate;
+}
+.ej-stage.is-onstage.pose--stroll .ej-leg-l {
+  transform-origin: 50% 10%;
+  animation: ejWalkLeg 0.48s ease-in-out infinite alternate;
+}
+.ej-stage.is-onstage.pose--stroll .ej-leg-r {
+  transform-origin: 50% 10%;
+  animation: ejWalkLeg 0.48s ease-in-out 0.24s infinite alternate;
+}
+.ej-stage.is-onstage.pose--stroll .ej-arm-picking {
+  animation: ejHybridPick 0.3s ease-in-out infinite alternate;
+}
+.ej-stage.is-onstage.pose--stroll .ej-note--1 {
+  animation: ejNoteFloat 2.1s ease-out infinite;
+}
+
+@keyframes ejGrooveBob {
+  from { transform: rotate(2deg) translateY(0); }
+  to   { transform: rotate(5deg) translateY(1.8px); }
+}
+
+@keyframes ejDoverNod {
+  from { transform: rotate(5deg) translateY(0.5px); }
+  to   { transform: rotate(11deg) translateY(1.8px); }
+}
+
+@keyframes ejCascadeSlide {
+  0%   { transform: translate(-4px, 1px); }
+  50%  { transform: translate(8px, -2px); }
+  100% { transform: translate(2px, -0.5px); }
+}
+
+@keyframes ejHybridPick {
+  from { transform: rotate(-4deg) translateY(-1px); }
+  to   { transform: rotate(6deg) translateY(1.5px); }
+}
+
+@keyframes ejViolinLean {
+  from { transform: rotate(-5deg); }
+  to   { transform: rotate(-10deg) translateY(-1px); }
+}
+
+@keyframes ejViolinSky {
+  from { transform: rotate(-8deg); }
+  to   { transform: rotate(-15deg); }
+}
+
+@keyframes ejGuitarTiltUp {
+  from { transform: rotate(-6deg); }
+  to   { transform: rotate(-13deg); }
+}
+
+@keyframes ejHighVibrato {
+  from { transform: translate(7px, -2px) rotate(-3deg); }
+  to   { transform: translate(8px, -3.5px) rotate(4deg); }
+}
+
+@keyframes ejSwingLeg {
+  from { transform: rotate(-7deg); }
+  to   { transform: rotate(8deg); }
+}
+
+@keyframes ejWalkLeg {
+  from { transform: rotate(-11deg); }
+  to   { transform: rotate(11deg); }
+}
+
+@keyframes ejStageStroll {
+  from { transform: translateX(-34px); }
+  to   { transform: translateX(26px); }
+}
+
+@keyframes ejNoteFloat {
+  0%   { opacity: 0; transform: translate(0, 6px) scale(0.75); }
+  28%  { opacity: 0.92; }
+  100% { opacity: 0; transform: translate(10px, -16px) scale(1.1); }
+}
+
+/* ---------- Ted Greene 专属服饰、圆框眼镜与复古 50s Nocaster 动作 ---------- */
+.tg-sweater {
+  fill: #785a46;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+[data-theme="dark"] .tg-sweater {
+  fill: #8c6b54;
+}
+
+.tg-knit-line {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  opacity: 0.35;
+}
+
+.tg-hair, .tg-hair-back {
+  fill: #593e2e;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.tg-glasses circle {
+  fill: rgba(255, 255, 255, 0.38);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.tg-glasses line {
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.tg-pupil {
+  fill: var(--ink);
+}
+
+.tg-tele-body {
+  fill: #f0ca78;
+  stroke: var(--ink);
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+}
+
+.tg-tele-pg {
+  fill: #1f242b;
+}
+
+.tg-tele-neck {
+  stroke: #e8c37e;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.tg-tele-head {
+  fill: #e8c37e;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.tg-note {
+  font-size: 12px;
+  font-weight: 700;
+  fill: #e37400;
+  opacity: 0;
+}
+
+.tg-upper, .tg-head, .tg-guitar, .tg-hand-chord, .tg-arm-pluck, .tg-sit-l, .tg-sit-r {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Ted 姿态 1：Chord Chemistry 宽跨度和弦慢滚奏 */
+.tg-stage.is-onstage.pose--stretch .tg-head {
+  animation: tgWarmNod 1.3s ease-in-out infinite alternate;
+}
+.tg-stage.is-onstage.pose--stretch .tg-hand-chord {
+  animation: tgChordVoicingShift 1.6s ease-in-out infinite alternate;
+}
+.tg-stage.is-onstage.pose--stretch .tg-arm-pluck {
+  animation: tgFingerstyleRoll 0.55s ease-in-out infinite alternate;
+}
+.tg-stage.is-onstage.pose--stretch .tg-sit-r {
+  transform-origin: 50% 10%;
+  animation: ejSwingLeg 1.3s ease-in-out infinite alternate;
+}
+.tg-stage.is-onstage.pose--stretch .tg-note--2 {
+  animation: ejNoteFloat 2.2s ease-out infinite;
+}
+
+/* Ted 姿态 2：巴赫式巴洛克双声部对位摇摆 */
+.tg-stage.is-onstage.pose--baroque .tg-upper {
+  transform-origin: 50% 92%;
+  animation: tgBaroqueSway 1.4s ease-in-out infinite alternate;
+}
+.tg-stage.is-onstage.pose--baroque .tg-hand-chord {
+  animation: tgCounterpointWalk 0.9s ease-in-out infinite alternate;
+}
+.tg-stage.is-onstage.pose--baroque .tg-arm-pluck {
+  animation: tgFingerstyleRoll 0.34s ease-in-out infinite alternate;
+}
+.tg-stage.is-onstage.pose--baroque .tg-sit-l,
+.tg-stage.is-onstage.pose--baroque .tg-sit-r {
+  transform-origin: 50% 10%;
+  animation: ejSwingLeg 0.95s ease-in-out infinite alternate;
+}
+.tg-stage.is-onstage.pose--baroque .tg-note--1,
+.tg-stage.is-onstage.pose--baroque .tg-note--2 {
+  animation: ejNoteFloat 1.9s ease-out infinite;
+}
+
+/* Ted 姿态 3：竖琴人工泛音（右手前移至琴颈上方轻触品丝点泛音！） */
+.tg-stage.is-onstage.pose--harmonics .tg-arm-pluck {
+  animation: tgHarpTap 0.72s ease-in-out infinite alternate;
+}
+.tg-stage.is-onstage.pose--harmonics .tg-head {
+  animation: tgWarmNod 1.1s ease-in-out infinite alternate;
+}
+.tg-stage.is-onstage.pose--harmonics .tg-note--1 {
+  animation: ejNoteFloat 1.5s ease-out infinite;
+}
+.tg-stage.is-onstage.pose--harmonics .tg-note--2 {
+  animation: ejNoteFloat 1.5s ease-out 0.7s infinite;
+}
+
+/* Ted 姿态 4：丝绒爵士静思聆听和声余韵 */
+.tg-stage.is-onstage.pose--ponder .tg-upper {
+  transform-origin: 50% 92%;
+  animation: tgBaroqueSway 2.1s ease-in-out infinite alternate;
+}
+.tg-stage.is-onstage.pose--ponder .tg-arm-pluck {
+  animation: tgFingerstyleRoll 0.85s ease-in-out infinite alternate;
+}
+.tg-stage.is-onstage.pose--ponder .tg-note--1 {
+  animation: ejNoteFloat 2.4s ease-out infinite;
+}
+
+@keyframes tgWarmNod {
+  from { transform: rotate(4deg) translateY(0.5px); }
+  to   { transform: rotate(10deg) translateY(1.8px); }
+}
+
+@keyframes tgBaroqueSway {
+  from { transform: rotate(-3.5deg); }
+  to   { transform: rotate(4deg); }
+}
+
+@keyframes tgChordVoicingShift {
+  0%   { transform: translate(-3px, 1.5px); }
+  50%  { transform: translate(4px, -2px); }
+  100% { transform: translate(1px, -0.5px); }
+}
+
+@keyframes tgCounterpointWalk {
+  from { transform: translate(-4px, 2px); }
+  to   { transform: translate(6px, -3px); }
+}
+
+@keyframes tgFingerstyleRoll {
+  from { transform: translate(0, 0) rotate(-3deg); }
+  to   { transform: translate(2px, -2px) rotate(5deg); }
+}
+
+@keyframes tgHarpTap {
+  from { transform: translate(11px, -5px) rotate(-8deg); }
+  to   { transform: translate(16px, -8px) rotate(4deg); }
+}
+
+/* ---------- Guthrie Govan 专属披肩长发、络腮大胡子与焦糖烤枫木颈 Super-Strat ---------- */
+.gg-tee {
+  fill: #27272a;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+[data-theme="dark"] .gg-tee {
+  fill: #3f3f46;
+}
+
+.gg-mane-back, .gg-mane-front {
+  fill: #9a6735;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.gg-beard {
+  fill: #7c4f26;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.gg-brow {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.gg-smile-light {
+  fill: none;
+  stroke: #fdecd2;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.gg-strat-body {
+  fill: #d99b52;
+  stroke: var(--ink);
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+}
+
+.gg-roasted-neck {
+  stroke: #b97a3d;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.gg-roasted-head {
+  fill: #b97a3d;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.gg-note {
+  font-size: 12px;
+  font-weight: 700;
+  fill: #0d9488;
+  opacity: 0;
+}
+
+.gg-upper, .gg-head, .gg-mane-back, .gg-guitar, .gg-hand-left, .gg-arm-right, .gg-leg-l, .gg-leg-r {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Guthrie 姿态 1：Waves 全指板狂野大跨度滑音（长发随动作飘动！） */
+.gg-stage.is-onstage.pose--slide .gg-upper {
+  transform-origin: 50% 90%;
+  animation: ggSlideGroove 0.72s ease-in-out infinite alternate;
+}
+.gg-stage.is-onstage.pose--slide .gg-head {
+  animation: ggHeadSway 0.72s ease-in-out infinite alternate;
+}
+.gg-stage.is-onstage.pose--slide .gg-hand-left {
+  animation: ggFullNeckSlide 0.95s ease-in-out infinite alternate;
+}
+.gg-stage.is-onstage.pose--slide .gg-arm-right {
+  animation: ejHybridPick 0.24s ease-in-out infinite alternate;
+}
+.gg-stage.is-onstage.pose--slide .gg-note--1,
+.gg-stage.is-onstage.pose--slide .gg-note--2 {
+  animation: ejNoteFloat 1.7s ease-out infinite;
+}
+
+/* Guthrie 姿态 2：双手八指利底亚飞速点弦（右手直接飞上指板高把位！） */
+.gg-stage.is-onstage.pose--tap .gg-head {
+  animation: tgWarmNod 0.52s ease-in-out infinite alternate;
+}
+.gg-stage.is-onstage.pose--tap .gg-hand-left {
+  animation: tgCounterpointWalk 0.42s ease-in-out infinite alternate;
+}
+.gg-stage.is-onstage.pose--tap .gg-arm-right {
+  animation: ggTwoHandTap 0.3s ease-in-out infinite alternate;
+}
+.gg-stage.is-onstage.pose--tap .gg-note--1 {
+  animation: ejNoteFloat 1.3s ease-out infinite;
+}
+.gg-stage.is-onstage.pose--tap .gg-note--2 {
+  animation: ejNoteFloat 1.3s ease-out 0.65s infinite;
+}
+
+/* Guthrie 姿态 3：Regret #9 屈膝侧头泣诉大揉弦 */
+.gg-stage.is-onstage.pose--bend .gg-upper {
+  transform-origin: 50% 92%;
+  animation: ejViolinLean 1.25s ease-in-out infinite alternate;
+}
+.gg-stage.is-onstage.pose--bend .gg-head {
+  animation: ejViolinSky 1.25s ease-in-out infinite alternate;
+}
+.gg-stage.is-onstage.pose--bend .gg-guitar {
+  transform-origin: 30% 60%;
+  animation: ejGuitarTiltUp 1.25s ease-in-out infinite alternate;
+}
+.gg-stage.is-onstage.pose--bend .gg-hand-left {
+  animation: ejHighVibrato 0.22s ease-in-out infinite alternate;
+}
+.gg-stage.is-onstage.pose--bend .gg-note--2 {
+  animation: ejNoteFloat 1.9s ease-out infinite;
+}
+
+/* Guthrie 姿态 4 / 旁听打拍子律动态 */
+.gg-stage.is-onstage.pose--groove .gg-head,
+.maestro-stage.is-onstage.is-listening .ej-head,
+.maestro-stage.is-onstage.is-listening .tg-head,
+.maestro-stage.is-onstage.is-listening .gg-head {
+  animation: tgWarmNod 0.62s ease-in-out infinite alternate !important;
+}
+
+@keyframes ggSlideGroove {
+  from { transform: rotate(-3deg) translateY(0); }
+  to   { transform: rotate(4deg) translateY(2px); }
+}
+
+@keyframes ggHeadSway {
+  from { transform: rotate(-6deg); }
+  to   { transform: rotate(8deg); }
+}
+
+@keyframes ggFullNeckSlide {
+  0%   { transform: translate(-7px, 2.5px); }
+  100% { transform: translate(10px, -3.5px); }
+}
+
+@keyframes ggTwoHandTap {
+  from { transform: translate(16px, -6px) rotate(-10deg); }
+  to   { transform: translate(23px, -9px) rotate(4deg); }
+}
+
+/* ---------- 三宗师常驻日常丰富小动作（推眼镜 / 摸胡子 / 甩长发 / 侧耳听电池 / 拧弦钮 / 晃腿端详） ---------- */
+
+/* Ted 日常 1：俯身低头透过眼镜端详下方指板 */
+.tg-stage.is-onstage.pose--idle-peer .tg-head {
+  animation: tgPeerDown 2.6s ease-in-out infinite alternate;
+}
+.tg-stage.is-onstage.pose--idle-peer .tg-sit-l {
+  transform-origin: 50% 10%;
+  animation: ejSwingLeg 2.2s ease-in-out infinite alternate;
+}
+
+/* Ted 日常 2：抬起右手轻轻推一下圆框眼镜！ */
+.tg-stage.is-onstage.pose--idle-glasses .tg-arm-pluck {
+  animation: tgPushGlasses 2.8s ease-in-out infinite;
+}
+.tg-stage.is-onstage.pose--idle-glasses .tg-head {
+  animation: tgWarmNod 2.8s ease-in-out infinite alternate;
+}
+
+/* Ted 日常 3：安静哼唱摇摆默练和弦 */
+.tg-stage.is-onstage.pose--idle-hum .tg-upper {
+  transform-origin: 50% 92%;
+  animation: tgBaroqueSway 2.8s ease-in-out infinite alternate;
+}
+.tg-stage.is-onstage.pose--idle-hum .tg-hand-chord {
+  animation: tgChordVoicingShift 2.6s ease-in-out infinite alternate;
+}
+
+/* Ted 日常 4：右脚悠闲打拍子看老友 */
+.tg-stage.is-onstage.pose--idle-tapfoot .tg-sit-r {
+  transform-origin: 50% 10%;
+  animation: ejSwingLeg 0.9s ease-in-out infinite alternate;
+}
+
+/* Guthrie 日常 1：抬手摸一摸络腮大胡子思考新乐句 */
+.gg-stage.is-onstage.pose--idle-beard .gg-arm-right {
+  animation: ggStrokeBeard 3s ease-in-out infinite;
+}
+.gg-stage.is-onstage.pose--idle-beard .gg-head {
+  animation: ggHeadSway 3s ease-in-out infinite alternate;
+}
+
+/* Guthrie 日常 2：潇洒甩动披肩长发 */
+.gg-stage.is-onstage.pose--idle-hair .gg-head {
+  animation: ggHairToss 2.2s ease-in-out infinite alternate;
+}
+.gg-stage.is-onstage.pose--idle-hair .gg-mane-back {
+  animation: ggManeWave 2.2s ease-in-out infinite alternate;
+}
+
+/* Guthrie 日常 3：不出声悄悄在烤枫木颈上热身爬格子 */
+.gg-stage.is-onstage.pose--idle-noodle .gg-hand-left {
+  animation: ggFullNeckSlide 1.8s ease-in-out infinite alternate;
+}
+
+/* Guthrie 日常 4：五拍子悠闲律动点头 */
+.gg-stage.is-onstage.pose--idle-groove .gg-head {
+  animation: tgWarmNod 0.95s ease-in-out infinite alternate;
+}
+
+/* Eric 日常 1：坐在指板卡片屋顶边沿晃腿休息 */
+.ej-stage.pose--idle-sit {
+  bottom: calc(100% - 17px);
+}
+.ej-stage.pose--idle-sit .ej-shadow,
+.ej-stage.pose--idle-sit .ej-legs--stand { display: none; }
+.ej-stage.pose--idle-sit .ej-legs--sit { display: inline; }
+.ej-stage.is-onstage.pose--idle-sit .ej-sit-l {
+  transform-origin: 50% 10%;
+  animation: ejSwingLeg 1.7s ease-in-out infinite alternate;
+}
+.ej-stage.is-onstage.pose--idle-sit .ej-sit-r {
+  transform-origin: 50% 10%;
+  animation: ejSwingLeg 1.7s ease-in-out 0.85s infinite alternate;
+}
+
+/* Eric 日常 2：歪头侧耳倾听音箱与 9V 电池泛音 */
+.ej-stage.is-onstage.pose--idle-ear .ej-upper {
+  transform-origin: 50% 90%;
+  animation: ejEarListen 2.6s ease-in-out infinite alternate;
+}
+.ej-stage.is-onstage.pose--idle-ear .ej-head {
+  animation: ejEarHead 2.6s ease-in-out infinite alternate;
+}
+
+/* Eric 日常 3：左手伸到琴头轻轻拧弦钮微调音准 */
+.ej-stage.is-onstage.pose--idle-tune .ej-hand-fretting {
+  animation: ejTunePeg 2.4s ease-in-out infinite alternate;
+}
+.ej-stage.is-onstage.pose--idle-tune .ej-head {
+  animation: tgWarmNod 2.4s ease-in-out infinite alternate;
+}
+
+/* Eric 日常 4：小碎步在右侧屋顶悠闲踱步 */
+.ej-stage.is-onstage.pose--idle-stroll .ej-rig {
+  animation: ejGentleWalk 5.5s ease-in-out infinite alternate;
+}
+.ej-stage.is-onstage.pose--idle-stroll .ej-leg-l {
+  transform-origin: 50% 10%;
+  animation: ejWalkLeg 0.75s ease-in-out infinite alternate;
+}
+.ej-stage.is-onstage.pose--idle-stroll .ej-leg-r {
+  transform-origin: 50% 10%;
+  animation: ejWalkLeg 0.75s ease-in-out 0.37s infinite alternate;
+}
+
+@keyframes tgPeerDown {
+  from { transform: rotate(6deg) translateY(1px); }
+  to   { transform: rotate(14deg) translateY(2.8px); }
+}
+
+@keyframes tgPushGlasses {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  35%, 60% { transform: translate(5px, -23px) rotate(-25deg); }
+}
+
+@keyframes ggStrokeBeard {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  30%, 65% { transform: translate(6px, -18px) rotate(-18deg); }
+}
+
+@keyframes ggHairToss {
+  0%   { transform: rotate(-9deg); }
+  50%  { transform: rotate(10deg) translateY(-1px); }
+  100% { transform: rotate(-3deg); }
+}
+
+@keyframes ggManeWave {
+  from { transform: skewX(-4deg) scaleX(1.03); }
+  to   { transform: skewX(4deg) scaleX(1.03); }
+}
+
+@keyframes ejEarListen {
+  from { transform: rotate(4deg); }
+  to   { transform: rotate(11deg) translateY(2px); }
+}
+
+@keyframes ejEarHead {
+  from { transform: rotate(8deg); }
+  to   { transform: rotate(18deg); }
+}
+
+@keyframes ejTunePeg {
+  0%, 100% { transform: translate(0, 0); }
+  40%, 75% { transform: translate(15px, -4px); }
+}
+
+@keyframes ejGentleWalk {
+  from { transform: translateX(-16px); }
+  to   { transform: translateX(14px); }
+}
+
+.canvas {
+  background: var(--surface);
+  border-radius: var(--r-2xl);
+  border: 2.8px solid var(--outline);
+  padding: 18px 24px 14px;
+  box-shadow: var(--shadow-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: background-color 0.28s var(--smooth);
+}
+
+/* 指板上方极简轨道条 */
+.rail-slot {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* CAGED 手绘贴纸风 5 字母轻轨（微歪错落，不死板！） */
+.caged-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.caged-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 33px;
+  min-width: 46px;
+  padding: 0 13px;
+  border-radius: 18px 13px 20px 14px / 14px 19px 13px 18px;
+  border: 2px solid var(--outline);
+  background: var(--surface-tint);
+  box-shadow: 1.5px 2px 0 var(--ink-shadow);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.22s var(--spring);
+}
+
+.caged-step:nth-child(odd) { transform: rotate(-1.4deg); }
+.caged-step:nth-child(even) { transform: rotate(1.3deg); }
+
+.caged-step:hover {
+  background: var(--surface-hover);
+  transform: translateY(-2px) rotate(0deg) scale(1.04);
+}
+
+.caged-step:active { transform: translate(1.5px, 1.5px); box-shadow: none; }
+
+.caged-step__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--chip, var(--primary));
+  border: 1.2px solid var(--outline);
+}
+
+.caged-step.is-active {
+  background: var(--chip, var(--primary));
+  color: #ffffff;
+  box-shadow: 2.5px 3px 0 var(--ink-shadow);
+  transform: translateY(-2px) rotate(-0.8deg) scale(1.06);
+}
+
+.caged-step.is-active .caged-step__dot {
+  background: #ffffff;
+}
+
+.rail-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ghost-chip {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--outline);
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s var(--smooth);
+}
+
+.ghost-chip:hover {
+  color: var(--ink);
+  border-color: var(--ink-3);
+}
+
+.ghost-chip.is-on {
+  background: var(--surface-tint);
+  color: var(--ink);
+  border-color: transparent;
+}
+
+/* 练习题目轻量顶条 */
+.quiz-rail {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.quiz-prompt {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.quiz-prompt strong {
+  color: var(--primary);
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 3px;
+}
+
+.quiz-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.quiz-stat {
+  padding: 4px 11px;
+  border-radius: var(--r-pill);
+  background: var(--surface-tint);
+  font-weight: 600;
+}
+
+.quiz-stat.is-streak-hot {
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  animation: streakPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes streakPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(11, 87, 208, 0.22); }
+  50%      { box-shadow: 0 0 0 5px rgba(11, 87, 208, 0); }
+}
+
+/* 指板容器 */
+.board-wrap { position: relative; }
+
+.fretboard-scroll {
+  overflow-x: auto;
+  padding: 4px 0 6px;
+  scrollbar-width: thin;
+}
+
+.fretboard {
+  display: block;
+  width: 100%;
+  min-width: 860px;
+  height: auto;
+  user-select: none;
+  overflow: visible;
+}
+
+.fretboard text {
+  font-family: var(--hand-font);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.fretboard .cells rect {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.fretboard .cell__ghost {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.82);
+  transition: opacity 0.16s var(--smooth), transform 0.2s var(--spring);
+  pointer-events: none;
+}
+
+.fretboard .cell:hover .cell__ghost {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.fretboard .cell__ghost circle { fill: rgba(31, 31, 31, 0.78); }
+.fretboard .cell__ghost text { fill: #ffffff; font-size: 11px; font-weight: 700; }
+
+.fretboard .spotlight-dim { pointer-events: none; }
+.fretboard .preview-box {
+  pointer-events: none;
+  animation: fadeBox 0.18s var(--smooth);
+}
+
+@keyframes fadeBox {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.fretboard .marker {
+  pointer-events: none;
+  transition: opacity 0.2s var(--smooth);
+}
+
+.fretboard .marker__inner {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.24s var(--spring), opacity 0.2s var(--smooth);
+}
+
+.fretboard.animate-in .marker__inner {
+  animation: noteSpringIn 0.3s var(--spring) backwards;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes noteSpringIn {
+  from { opacity: 0; transform: scale(0.45); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.fretboard .marker__inner.is-singing {
+  animation: markerSing 0.44s var(--spring);
+}
+
+@keyframes markerSing {
+  0%   { transform: scale(1); }
+  32%  { transform: scale(1.3) translateY(-1.5px); filter: drop-shadow(0 0 6px var(--mc, #0b57d0)); }
+  100% { transform: scale(1); }
+}
+
+.fretboard .marker.is-correct-pop .marker__inner { animation: correctPop 0.38s var(--spring); }
+.fretboard .marker.is-wrong-shake .marker__inner { animation: wrongShake 0.36s ease-out; }
+
+@keyframes correctPop {
+  0%   { transform: scale(0.35); opacity: 0; }
+  55%  { transform: scale(1.26); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes wrongShake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-5px); }
+  45%      { transform: translateX(4.5px); }
+  70%      { transform: translateX(-3px); }
+}
+
+.fretboard .marker--context { opacity: 0.22; }
+
+/* 音名 ⇄ 音级 呼吸交替动画（纯 GPU 驱动，带从低品到高品的微澜相位差，零重叠模糊） */
+.fretboard .breathe-note,
+.fretboard .breathe-deg {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.fretboard .breathe-note {
+  animation: breatheNoteText 5.2s ease-in-out infinite;
+  animation-delay: var(--bw, 0ms);
+}
+
+.fretboard .breathe-deg {
+  animation: breatheDegText 5.2s ease-in-out infinite;
+  animation-delay: var(--bw, 0ms);
+}
+
+.fretboard .marker--breathe .marker__disc {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breatheDiscPulse 5.2s ease-in-out infinite;
+  animation-delay: var(--bw, 0ms);
+}
+
+@keyframes breatheNoteText {
+  0%, 38%   { opacity: 1; transform: scale(1); }
+  47%, 91%  { opacity: 0; transform: scale(0.68); }
+  100%      { opacity: 1; transform: scale(1); }
+}
+
+@keyframes breatheDegText {
+  0%, 45%   { opacity: 0; transform: scale(0.68); }
+  54%, 84%  { opacity: 1; transform: scale(1); }
+  93%, 100% { opacity: 0; transform: scale(0.68); }
+}
+
+@keyframes breatheDiscPulse {
+  0%, 40%, 54%, 86%, 100% { transform: scale(1); }
+  47%, 92%                { transform: scale(1.06); }
+}
+
+.fretboard.has-focus-pc .marker:not(.is-focus-match) { opacity: 0.18; }
+.fretboard.has-focus-pc .marker.is-focus-match { opacity: 1; }
+.fretboard.has-focus-pc .marker.is-focus-match .marker__inner { transform: scale(1.24); }
+
+.fretboard .ripple {
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rippleOut 0.52s var(--smooth) forwards;
+}
+
+.fretboard .solo-spark {
+  pointer-events: none;
+}
+
+.fretboard .solo-spark circle,
+.fretboard .solo-spark text {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: soloSparkFade 0.6s var(--spring) forwards;
+}
+
+@keyframes soloSparkFade {
+  0%   { opacity: 0; transform: scale(0.4); }
+  24%  { opacity: 1; transform: scale(1.18); }
+  72%  { opacity: 0.95; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.72); }
+}
+
+@keyframes rippleOut {
+  from { opacity: 0.75; transform: scale(0.7); stroke-width: 3.5; }
+  to   { opacity: 0; transform: scale(2.15); stroke-width: 0.8; }
+}
+
+.fretboard .fret-numbers text { fill: var(--ink-3); font-size: 11px; font-weight: 600; }
+.fretboard .fret-numbers text.is-strong { fill: var(--ink); font-weight: 700; }
+.fretboard .fret-numbers text.is-open-num { fill: var(--primary); font-size: 10.5px; }
+
+.fretboard .open-slot-bg { fill: var(--surface-tint); opacity: 0.72; }
+.fretboard .open-idle { pointer-events: none; }
+.fretboard .open-idle circle { fill: var(--surface); stroke: var(--outline); stroke-width: 1.2; }
+.fretboard .open-idle text { fill: var(--ink-3); font-size: 10.5px; font-weight: 700; }
+
+/* Telecaster 半隐琴身、护板与可点按拾音器工程线稿样式 */
+.fretboard .tele-body__silhouette {
+  stroke: var(--outline);
+  stroke-width: 1.4;
+}
+
+.fretboard .tele-body__pickguard {
+  fill: var(--surface-tint);
+  fill-opacity: 0.65;
+  stroke: var(--outline);
+  stroke-width: 1.2;
+}
+
+.fretboard .tele-bridge__plate {
+  fill: var(--surface-tint);
+  fill-opacity: 0.85;
+  stroke: var(--outline);
+  stroke-width: 1.3;
+}
+
+.fretboard .pickup-hit {
+  cursor: pointer;
+  transition: opacity 0.18s var(--smooth), filter 0.18s var(--smooth);
+}
+
+.fretboard .pickup-hit:hover {
+  filter: brightness(1.08);
+}
+
+/* 画布底角：微型组成音互动条 + 轻声回声标（取代整张大信息卡！） */
+.canvas-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 30px;
+  flex-wrap: wrap;
+}
+
+.tone-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tone-card {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 16px 11px 17px 12px / 12px 16px 11px 15px;
+  border: 1.8px solid var(--outline);
+  background: var(--surface-tint);
+  box-shadow: 1.5px 2px 0 var(--ink-shadow);
+  cursor: pointer;
+  transition: transform 0.2s var(--spring), border-color 0.16s, background-color 0.16s, box-shadow 0.16s;
+}
+
+.tone-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--c, var(--primary));
+  background: var(--surface);
+  box-shadow: 0 4px 10px -3px rgba(0, 0, 0, 0.1);
+}
+
+.tone-card.is-singing {
+  animation: cardSing 0.4s var(--spring);
+  border-color: var(--c, var(--primary));
+  background: var(--surface);
+}
+
+@keyframes cardSing {
+  0%   { transform: translateY(0) scale(1); }
+  40%  { transform: translateY(-5px) scale(1.08); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.tone-card__note {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.tone-card__deg {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c, var(--ink-3));
+}
+
+.echo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
+  transition: transform 0.22s var(--spring), color 0.18s, background-color 0.18s;
+}
+
+.echo.is-ping {
+  transform: scale(1.04);
+  background: var(--surface-tint);
+  color: var(--ink);
+}
+
+.echo__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c, var(--primary));
+}
+
+/* ==========================================================================
+   4. 指板下方《以撒的结合 × 喵喵的结合》手绘涂鸦风：地下室吉他死宅 & 毒舌监工猫
+   ========================================================================== */
+.nerd-alley {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin: -2px 0 2px;
+}
+
+.nerd-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+}
+
+.nerd-char,
+.mew-cat {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  transform-origin: 50% 90%;
+  transition: transform 0.2s var(--spring);
+}
+
+.nerd-char {
+  width: 82px;
+  height: 68px;
+}
+
+.mew-cat {
+  width: 60px;
+  height: 52px;
+}
+
+.nerd-char:hover { transform: scale(1.08) rotate(-3deg); }
+.mew-cat:hover { transform: scale(1.1) rotate(4deg); }
+
+.nerd-svg, .mew-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* 以撒风果冻挤压弹跳出洞动画！ */
+.nerd-char.is-boing .nerd-body-group,
+.mew-cat.is-boing {
+  animation: isaacSquishBoing 0.58s var(--spring);
+}
+
+@keyframes isaacSquishBoing {
+  0%   { transform: translateY(14px) scale(1.24, 0.72); }
+  38%  { transform: translateY(-9px) scale(0.88, 1.16); }
+  68%  { transform: translateY(2px) scale(1.06, 0.95); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+/* 死宅日常呼吸大头晃动与汗珠飞溅 */
+.nerd-body-group {
+  transform-box: fill-box;
+  transform-origin: 50% 95%;
+  animation: nerdIdleBob 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes nerdIdleBob {
+  from { transform: translateY(0) rotate(-1.5deg); }
+  to   { transform: translateY(-2.5px) rotate(1.8deg); }
+}
+
+.nerd-hole { fill: #1b1513; }
+.nerd-hole-rim {
+  fill: none;
+  stroke: var(--outline);
+  stroke-width: 3;
+  stroke-dasharray: 9 4;
+}
+
+/* 以撒标志性粉肉色大圆头 + 3.2px 粗黑手绘墨线 */
+.nerd-cranium, .nerd-paw {
+  fill: #f3cfc3;
+  stroke: #1e1714;
+  stroke-width: 3.2;
+  stroke-linejoin: round;
+}
+
+.nerd-torso {
+  fill: #d8c3a5;
+  stroke: #1e1714;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.nerd-limb, .nerd-tuft, .nerd-mouth {
+  fill: none;
+  stroke: #1e1714;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nerd-hatch {
+  fill: none;
+  stroke: #b5897b;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.nerd-lens {
+  fill: rgba(255, 255, 255, 0.58);
+  stroke: #181311;
+  stroke-width: 3.6;
+}
+
+.nerd-bridge {
+  fill: none;
+  stroke: #181311;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+.nerd-pick {
+  fill: #c8332b;
+  stroke: #181311;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+
+.nerd-sweat {
+  fill: #7dc4e4;
+  stroke: #181311;
+  stroke-width: 2;
+  opacity: 0;
+}
+
+.nerd-char.is-boing .nerd-sweat--l,
+.nerd-char.is-boing .nerd-sweat--r {
+  animation: isaacTearFly 0.65s ease-out;
+}
+
+@keyframes isaacTearFly {
+  0%   { opacity: 0.95; transform: translate(0, 0) scale(0.7); }
+  100% { opacity: 0; transform: translate(-8px, -10px) scale(1.15); }
+}
+
+/* 《喵喵的结合 Mewgenics》风灰黑虎斑猫 + 摇尾巴动画 */
+.mew-body, .mew-cranium {
+  fill: #8d847c;
+  stroke: #181412;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.mew-tail {
+  fill: none;
+  stroke: #181412;
+  stroke-width: 4.2;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: 0% 80%;
+  animation: mewTailWag 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes mewTailWag {
+  from { transform: rotate(-10deg); }
+  to   { transform: rotate(14deg); }
+}
+
+/* 以撒捡道具横幅风：手绘撕边羊皮纸练琴建议条！ */
+.nerd-scroll {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 16px 8px;
+  max-width: min(680px, 68vw);
+  border-radius: 20px 12px 22px 14px / 13px 21px 12px 19px;
+  background: #f6e7c4;
+  border: 2.5px solid var(--outline);
+  box-shadow: 3px 3.5px 0 var(--ink-shadow);
+  color: #221b18;
+  transform: rotate(-0.4deg);
+}
+
+[data-theme="dark"] .nerd-scroll {
+  background: #332a22;
+  color: #f4e8d4;
+}
+
+.nerd-scroll.is-cat {
+  background: #e5dfd7;
+  transform: rotate(0.5deg);
+}
+
+[data-theme="dark"] .nerd-scroll.is-cat {
+  background: #2e2c30;
+}
+
+.nerd-scroll.is-unfurl {
+  animation: scrollUnfurl 0.36s var(--spring);
+}
+
+@keyframes scrollUnfurl {
+  0%   { opacity: 0.4; transform: scale(0.9, 0.78) rotate(-2deg); }
+  60%  { opacity: 1; transform: scale(1.03, 1.04) rotate(0.6deg); }
+  100% { opacity: 1; transform: scale(1, 1) rotate(-0.4deg); }
+}
+
+.nerd-scroll__tag {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: 0.4px;
+}
+
+.nerd-scroll__text {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.38;
+}
+
+/* ---------- 5. 底部居中手绘胶囊坞（Floating Dock） ---------- */
+.dock-zone {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.dock {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--r-2xl);
+  background: var(--surface);
+  border: 2.6px solid var(--outline);
+  box-shadow: var(--shadow-dock);
+  max-width: 100%;
+  transform: rotate(0.25deg);
+}
+
+.dock-sep {
+  width: 2px;
+  height: 22px;
+  background: var(--outline);
+  opacity: 0.35;
+  margin: 0 2px;
+  transform: rotate(4deg);
+}
+
+/* 选调触发器 */
+.key-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 15px 0 11px;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--outline);
+  background: var(--primary-soft);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s, transform 0.16s var(--spring);
+}
+
+.key-trigger:hover { background: #f2c55c; transform: translateY(-1px); }
+.key-trigger:active { transform: translate(1.5px, 1.5px); box-shadow: none; }
+
+.key-trigger__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--role-root);
+  border: 1.5px solid var(--outline);
+}
+
+.key-trigger__caret {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* 悬浮面板内的 12 音键盘 */
+.key-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.key-btn {
+  height: 36px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface-tint);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, transform 0.16s var(--spring);
+}
+
+.key-btn.is-accidental { color: var(--ink-2); font-size: 12px; }
+.key-btn:hover { background: var(--surface-hover); transform: translateY(-1px); }
+.key-btn:active { transform: scale(0.93); }
+.key-btn.is-active {
+  background: var(--chip, var(--primary));
+  color: #fff;
+}
+
+[data-theme="dark"] .key-btn.is-active:not([style*="--chip"]) {
+  background: var(--primary);
+  color: #041e49;
+}
+
+/* 单行紧凑 12 音条（供音名模式直接放在坞内） */
+.dock-notes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.dock-note {
+  height: 34px;
+  min-width: 34px;
+  padding: 0 9px;
+  border-radius: var(--r-pill);
+  border: 0;
+  background: var(--surface-tint);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s var(--spring);
+}
+
+.dock-note:hover { background: var(--surface-hover); color: var(--ink); }
+.dock-note:active { transform: scale(0.92); }
+.dock-note.is-active {
+  background: var(--chip, var(--primary));
+  color: #ffffff;
+}
+
+/* 通用滑动胶囊分段（手绘墨线槽） */
+.pills {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3.5px;
+  border-radius: var(--r-pill);
+  background: var(--surface-tint);
+  border: 2px solid var(--outline);
+}
+
+.pills__glider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: 1.8px solid var(--outline);
+  transition: transform 0.32s var(--spring), width 0.32s var(--spring), height 0.24s var(--smooth);
+  pointer-events: none;
+  z-index: 0;
+}
+
+[data-theme="dark"] .pills__glider { background: var(--primary-soft); }
+
+.pill-btn {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  height: 31px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.18s var(--smooth), transform 0.14s var(--spring);
+}
+
+.pill-btn:hover { color: var(--ink); }
+.pill-btn:active { transform: scale(0.95); }
+.pill-btn.is-active { color: var(--ink); }
+.pills:not(.pills--gliding) .pill-btn.is-active {
+  background: var(--surface);
+  border: 1.6px solid var(--outline);
+}
+
+[data-theme="dark"] .pill-btn.is-active { color: var(--primary-ink); }
+[data-theme="dark"] .pills:not(.pills--gliding) .pill-btn.is-active { background: var(--primary-soft); }
+
+/* 下拉与按钮 */
+.select {
+  appearance: none;
+  height: 36px;
+  padding: 0 30px 0 14px;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--outline);
+  background:
+    var(--surface-tint)
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 12 8'><path d='M1.5 1.75L6 6.25L10.5 1.75' stroke='%23221b18' stroke-width='2.2' fill='none' stroke-linecap='round'/></svg>")
+    no-repeat right 11px center;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.select:hover, .select:focus {
+  outline: none;
+  background-color: var(--surface-hover);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 15px;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--outline);
+  background: var(--surface-tint);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s, transform 0.16s var(--spring), box-shadow 0.12s;
+}
+
+.btn:hover { background: var(--surface-hover); transform: translateY(-1px); }
+.btn:active { transform: translate(1.5px, 1.5px); box-shadow: none; }
+
+.btn--primary {
+  background: var(--primary);
+  color: #ffffff;
+}
+[data-theme="dark"] .btn--primary { color: #fffdf7; }
+
+.btn--tonal {
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.group__label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.range-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 音色菜单 */
+.tone-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tone-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  background: var(--surface-tint);
+  cursor: pointer;
+  transition: all 0.16s var(--spring);
+}
+
+.tone-opt:hover { background: var(--surface-hover); transform: translateX(2px); }
+.tone-opt.is-active {
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  border-color: var(--primary);
+}
+.tone-opt small { font-size: 11px; opacity: 0.72; }
